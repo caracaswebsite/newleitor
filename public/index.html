@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Novo Leitor RFID</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="header-bar">
+      <div class="header-inner">
+        <h1 class="brand-title">Novo Leitor RFID</h1>
+        <span class="status-badge">Online</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="card intro-card">
+        <h2 class="section-title">Aplicação iniciada</h2>
+        <p class="section-text">Seu servidor está em execução. Comece a desenvolver adicionando páginas e lógica aqui.</p>
+      </section>
+    </main>
+
+    <footer class="footer-bar">
+      <div class="footer-inner">&copy; <span id="year"></span> Novo Leitor RFID</div>
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>
