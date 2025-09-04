@@ -174,13 +174,19 @@ public class OneDriveManager {
     public static void saveRFIDData(Context context, String chipId, OneDriveCallback callback) {
         String token = ConfigurationActivity.getOneDriveToken(context);
         String filePath = ConfigurationActivity.getFilePath(context);
+        String sHost = ConfigurationActivity.getSftpHost(context);
+        int sPort = ConfigurationActivity.getSftpPort(context);
+        String sUser = ConfigurationActivity.getSftpUser(context);
+        String sPass = ConfigurationActivity.getSftpPassword(context);
+        String sRemote = ConfigurationActivity.getSftpRemotePath(context);
 
         boolean isHttp = filePath != null && (filePath.toLowerCase(Locale.ROOT).startsWith("http://") || filePath.toLowerCase(Locale.ROOT).startsWith("https://"));
-        if (filePath == null || filePath.trim().isEmpty()) {
-            callback.onError("Caminho do arquivo não definido nas Configurações.");
+        boolean usingSftp = sHost != null && !sHost.trim().isEmpty();
+        if ((filePath == null || filePath.trim().isEmpty()) && !usingSftp) {
+            callback.onError("Defina o caminho do arquivo ou configure SFTP nas Configurações.");
             return;
         }
-        if (!isHttp && (token == null || token.isEmpty())) {
+        if (!isHttp && !usingSftp && (token == null || token.isEmpty())) {
             callback.onError("Token OneDrive não definido para caminhos OneDrive.");
             return;
         }
@@ -201,6 +207,11 @@ public class OneDriveManager {
             @Override
             protected String doInBackground(Void... voids) {
                 try {
+                    if (usingSftp) {
+                        String res = sftpAppendLine(sHost, sPort, sUser, sPass, sRemote, csvLine);
+                        success = res.startsWith("RFID salvo");
+                        return res;
+                    }
                     String low = filePath == null ? "" : filePath.trim().toLowerCase(Locale.ROOT);
                     boolean looksUrl = low.startsWith("http://") || low.startsWith("https://");
                     if (looksUrl && isExternalHttpUrl(filePath)) {
@@ -487,6 +498,72 @@ public class OneDriveManager {
         } catch (Exception e) {
             Log.e(TAG, "Exceção ao resolver link compartilhado", e);
             return null;
+        }
+    }
+
+    public static void testSftpConnection(String host, String portStr, String user, String pass, String remotePath, OneDriveCallback cb) {
+        new AsyncTask<Void, Void, String>() {
+            boolean ok = false;
+            @Override
+            protected String doInBackground(Void... voids) {
+                try {
+                    int port = 22;
+                    try { port = Integer.parseInt(portStr); } catch (Exception ignored) {}
+                    Session session = new JSch().getSession(user, host, port);
+                    session.setPassword(pass);
+                    java.util.Properties config = new java.util.Properties();
+                    config.put("StrictHostKeyChecking", "no");
+                    session.setConfig(config);
+                    session.connect(10000);
+                    ChannelSftp sftp = (ChannelSftp) session.openChannel("sftp");
+                    sftp.connect(10000);
+                    try { sftp.stat(remotePath); } catch (Exception e) { /* ok se não existir */ }
+                    ok = true;
+                    sftp.disconnect();
+                    session.disconnect();
+                    return "✅ SFTP OK";
+                } catch (Exception e) {
+                    return "❌ SFTP erro: " + e.getMessage();
+                }
+            }
+            @Override
+            protected void onPostExecute(String r) { if (ok) cb.onSuccess(r); else cb.onError(r); }
+        }.execute();
+    }
+
+    private static String sftpAppendLine(String host, int port, String user, String pass, String remotePath, String line) {
+        Session session = null; ChannelSftp sftp = null;
+        try {
+            JSch jsch = new JSch();
+            session = jsch.getSession(user, host, port);
+            session.setPassword(pass);
+            java.util.Properties config = new java.util.Properties();
+            config.put("StrictHostKeyChecking", "no");
+            session.setConfig(config);
+            session.connect(10000);
+            sftp = (ChannelSftp) session.openChannel("sftp");
+            sftp.connect(10000);
+
+            // garantir pastas
+            String dir = remotePath.contains("/") ? remotePath.substring(0, remotePath.lastIndexOf('/')) : "";
+            if (!dir.isEmpty()) {
+                String[] parts = dir.split("/");
+                String path = "";
+                for (String p : parts) {
+                    if (p.isEmpty()) continue;
+                    path += "/" + p;
+                    try { sftp.cd(path); } catch (Exception e) { sftp.mkdir(path); sftp.cd(path); }
+                }
+            }
+
+            java.io.ByteArrayInputStream bais = new java.io.ByteArrayInputStream(line.getBytes(StandardCharsets.UTF_8));
+            sftp.put(bais, remotePath, ChannelSftp.APPEND);
+            return "RFID salvo com sucesso!";
+        } catch (Exception e) {
+            return "Erro SFTP: " + e.getMessage();
+        } finally {
+            try { if (sftp != null) sftp.disconnect(); } catch (Exception ignore) {}
+            try { if (session != null) session.disconnect(); } catch (Exception ignore) {}
         }
     }
 
