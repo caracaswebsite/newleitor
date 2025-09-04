@@ -21,13 +21,18 @@ public class RFIDSyncManager {
     private static final String PREFS_NAME = "RFIDSyncCounters";
     private static final String KEY_TOTAL_READS = "total_reads";
     private static final String KEY_TOTAL_SENT = "total_sent";
-    
+    private static final String KEY_SENT_KEYS = "sent_keys";
+
     private static RFIDSyncManager instance;
     private Context context;
     private ConcurrentLinkedQueue<PendingRFID> pendingQueue;
     private Handler retryHandler;
     private boolean isRetrying = false;
-    
+
+    // Chaves já enviadas (para evitar reenvio do mesmo evento)
+    private java.util.LinkedHashSet<String> sentKeys = new java.util.LinkedHashSet<>();
+    private static final int MAX_SENT_KEYS = 500;
+
     // Contadores
     private int totalReads = 0;
     private int totalSent = 0;
@@ -61,6 +66,7 @@ public class RFIDSyncManager {
         this.pendingQueue = new ConcurrentLinkedQueue<>();
         this.retryHandler = new Handler(Looper.getMainLooper());
         loadCounters();
+        loadSentKeys();
     }
     
     public static synchronized RFIDSyncManager getInstance(Context context) {
@@ -89,14 +95,24 @@ public class RFIDSyncManager {
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
         Date now = new Date();
         String timestamp = dateFormat.format(now) + "," + timeFormat.format(now);
-        
+        String key = makeKey(chipId, timestamp);
+
+        // Se este evento já foi enviado, não reenviar
+        if (sentKeys.contains(key)) {
+            Log.d(TAG, "Ignorando evento já enviado: " + key);
+            notifyChipStatus(OneDriveManager.formatChipId(chipId), true, timestamp);
+            return;
+        }
+
         if (OneDriveManager.isConfigured(context)) {
             // Tentar enviar imediatamente
             trySync(chipId, timestamp, false);
         } else {
-            // Adicionar à fila se não configurado
-            pendingQueue.offer(new PendingRFID(chipId, timestamp));
-            updateCounters();
+            // Adicionar à fila se não configurado (sem duplicar)
+            if (!isInQueue(key)) {
+                pendingQueue.offer(new PendingRFID(chipId, timestamp));
+                updateCounters();
+            }
             notifyStatus("OneDrive não configurado", false);
         }
     }
@@ -106,16 +122,26 @@ public class RFIDSyncManager {
      */
     private void trySync(String chipId, String timestamp, boolean isRetry) {
         String formattedChipId = OneDriveManager.formatChipId(chipId);
-        
+        String key = makeKey(formattedChipId, timestamp);
+
+        // Se já foi enviado, não reenviar
+        if (sentKeys.contains(key)) {
+            Log.d(TAG, "Já enviado (skip): " + key);
+            notifyChipStatus(formattedChipId, true, timestamp);
+            return;
+        }
+
         if (!isRetry) {
             Log.d(TAG, "Tentando sincronizar RFID: " + formattedChipId);
         }
-        
+
         OneDriveManager.saveRFIDData(context, formattedChipId, new OneDriveManager.OneDriveCallback() {
             @Override
             public void onSuccess(String message) {
                 totalSent++;
                 saveCounters();
+                addSentKey(key);
+                pruneQueueForKey(key);
                 updateCounters();
                 notifyStatus("RFID " + formattedChipId + " sincronizado!", true);
                 notifyChipStatus(formattedChipId, true, timestamp);
@@ -124,10 +150,13 @@ public class RFIDSyncManager {
 
             @Override
             public void onError(String error) {
-                // Adicionar à fila de pendentes
+                // Adicionar à fila de pendentes (evitar duplicatas)
                 PendingRFID pending = new PendingRFID(formattedChipId, timestamp);
-                pendingQueue.offer(pending);
-                updateCounters();
+                String k = makeKey(formattedChipId, timestamp);
+                if (!isInQueue(k)) {
+                    pendingQueue.offer(pending);
+                    updateCounters();
+                }
                 notifyStatus("Erro sync: " + error.substring(0, Math.min(50, error.length())), false);
                 notifyChipStatus(formattedChipId, false, timestamp);
                 Log.w(TAG, "Erro ao sincronizar RFID, adicionado à fila: " + formattedChipId);
@@ -181,10 +210,14 @@ public class RFIDSyncManager {
         int count = 0;
         while ((pending = pendingQueue.poll()) != null && count < 5) {
             pending.retryCount++;
+            // Pular itens já enviados
+            if (sentKeys.contains(makeKey(pending.chipId, pending.timestamp))) {
+                continue;
+            }
             toRetry.add(pending);
             count++;
         }
-        
+
         for (PendingRFID rfid : toRetry) {
             if (rfid.retryCount <= 3) { // Máximo 3 tentativas
                 trySync(rfid.chipId, rfid.timestamp, true);
@@ -267,7 +300,29 @@ public class RFIDSyncManager {
         editor.putInt(KEY_TOTAL_SENT, totalSent);
         editor.apply();
     }
-    
+
+    private void loadSentKeys() {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String stored = prefs.getString(KEY_SENT_KEYS, "");
+        if (!stored.isEmpty()) {
+            String[] parts = stored.split("\n");
+            for (String s : parts) if (!s.isEmpty()) sentKeys.add(s);
+        }
+    }
+
+    private void saveSentKeys() {
+        while (sentKeys.size() > MAX_SENT_KEYS) {
+            String first = sentKeys.iterator().next();
+            sentKeys.remove(first);
+        }
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        StringBuilder sb = new StringBuilder();
+        for (String k : sentKeys) sb.append(k).append('\n');
+        editor.putString(KEY_SENT_KEYS, sb.toString());
+        editor.apply();
+    }
+
     /**
      * Limpa todos os contadores
      */
@@ -275,11 +330,13 @@ public class RFIDSyncManager {
         totalReads = 0;
         totalSent = 0;
         pendingQueue.clear();
+        sentKeys.clear();
         saveCounters();
+        saveSentKeys();
         updateCounters();
         Log.d(TAG, "Contadores limpos");
     }
-    
+
     /**
      * Obtém estatísticas
      */
@@ -294,4 +351,30 @@ public class RFIDSyncManager {
     public int getTotalReads() { return totalReads; }
     public int getPendingCount() { return pendingQueue.size(); }
     public int getTotalSent() { return totalSent; }
+
+    private String makeKey(String chipId, String timestamp) {
+        return (timestamp + "," + OneDriveManager.formatChipId(chipId)).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private void addSentKey(String key) {
+        sentKeys.add(key);
+        saveSentKeys();
+    }
+
+    private boolean isInQueue(String key) {
+        for (PendingRFID p : pendingQueue) {
+            if (makeKey(p.chipId, p.timestamp).equals(key)) return true;
+        }
+        return false;
+    }
+
+    private void pruneQueueForKey(String key) {
+        if (pendingQueue.isEmpty()) return;
+        List<PendingRFID> tmp = new ArrayList<>();
+        for (PendingRFID p : pendingQueue) {
+            if (!makeKey(p.chipId, p.timestamp).equals(key)) tmp.add(p);
+        }
+        pendingQueue.clear();
+        pendingQueue.addAll(tmp);
+    }
 }
