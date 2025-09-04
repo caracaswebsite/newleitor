@@ -172,12 +172,16 @@ public class OneDriveManager {
 
             private String uploadFile(String token, String filePath, String content) {
                 try {
-                    URL url = new URL(ONEDRIVE_API_BASE + filePath + ":/content");
+                    // Corrigir formato do caminho OneDrive
+                    String correctedPath = formatOneDrivePath(filePath);
+                    URL url = new URL(ONEDRIVE_API_BASE + correctedPath + ":/content");
                     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("PUT");
                     connection.setRequestProperty("Authorization", "Bearer " + token);
                     connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
                     connection.setDoOutput(true);
+
+                    Log.d(TAG, "Uploading to: " + correctedPath);
 
                     // Enviar conteúdo
                     try (DataOutputStream os = new DataOutputStream(connection.getOutputStream())) {
@@ -199,7 +203,9 @@ public class OneDriveManager {
                             response.append(line);
                         }
                         reader.close();
-                        return "Erro " + responseCode + ": " + response.toString();
+                        String errorMsg = "Erro " + responseCode + ": " + response.toString();
+                        Log.e(TAG, errorMsg);
+                        return errorMsg;
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "Erro ao fazer upload do arquivo", e);
