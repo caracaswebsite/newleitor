@@ -14,19 +14,18 @@ import androidx.appcompat.app.AppCompatActivity;
  */
 public class ConfigurationActivity extends AppCompatActivity {
 
-    private EditText editTextOneDriveToken;
-    private EditText editTextFilePath;
     private EditText editTextSftpHost;
     private EditText editTextSftpPort;
     private EditText editTextSftpUser;
     private EditText editTextSftpPassword;
-    private EditText editTextSftpRemotePath;
+    private EditText editTextSftpFileName;
     private Button buttonSaveConfig;
     private Button buttonTestConnection;
+    private Button buttonEditSftp;
+
+    private static final String BASE_PATH = "/home/u219379728/domains/flowlive.com.br/public_html/Repositorio_RFID";
 
     private static final String PREFS_NAME = "OneDriveConfig";
-    private static final String KEY_ONEDRIVE_TOKEN = "onedrive_token";
-    private static final String KEY_FILE_PATH = "file_path";
     private static final String KEY_SFTP_HOST = "sftp_host";
     private static final String KEY_SFTP_PORT = "sftp_port";
     private static final String KEY_SFTP_USER = "sftp_user";
@@ -39,18 +38,19 @@ public class ConfigurationActivity extends AppCompatActivity {
         setContentView(R.layout.activity_configuration);
 
         // Inicializar views
-        editTextOneDriveToken = findViewById(R.id.editTextOneDriveToken);
-        editTextFilePath = findViewById(R.id.editTextFilePath);
         editTextSftpHost = findViewById(R.id.editTextSftpHost);
         editTextSftpPort = findViewById(R.id.editTextSftpPort);
         editTextSftpUser = findViewById(R.id.editTextSftpUser);
         editTextSftpPassword = findViewById(R.id.editTextSftpPassword);
-        editTextSftpRemotePath = findViewById(R.id.editTextSftpRemotePath);
+        editTextSftpFileName = findViewById(R.id.editTextSftpFileName);
         buttonSaveConfig = findViewById(R.id.buttonSaveConfig);
         buttonTestConnection = findViewById(R.id.buttonTestConnection);
+        buttonEditSftp = findViewById(R.id.buttonEditSftp);
 
-        // Carregar configurações salvas
+        // Prefill e carregar
+        prefillDefaults();
         loadSavedConfig();
+        setSftpFieldsEnabled(false);
 
         // Configurar listeners
         buttonSaveConfig.setOnClickListener(new View.OnClickListener() {
@@ -63,7 +63,15 @@ public class ConfigurationActivity extends AppCompatActivity {
         buttonTestConnection.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                testOneDriveConnection();
+                testSftpConnection();
+            }
+        });
+        buttonEditSftp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean enable = !editTextSftpHost.isEnabled();
+                setSftpFieldsEnabled(enable);
+                buttonEditSftp.setText(enable ? "BLOQUEAR" : "EDITAR");
             }
         });
     }
@@ -73,55 +81,39 @@ public class ConfigurationActivity extends AppCompatActivity {
      */
     private void loadSavedConfig() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String token = prefs.getString(KEY_ONEDRIVE_TOKEN, "");
-        String filePath = prefs.getString(KEY_FILE_PATH, "");
-        String sftpHost = prefs.getString(KEY_SFTP_HOST, "");
-        String sftpPort = prefs.getString(KEY_SFTP_PORT, "65002");
-        String sftpUser = prefs.getString(KEY_SFTP_USER, "");
-        String sftpPass = prefs.getString(KEY_SFTP_PASSWORD, "");
-        String sftpRemote = prefs.getString(KEY_SFTP_REMOTE_PATH, "public_html/Repositorio_RFID/indomit_bombinhas.txt");
+        String sftpHost = prefs.getString(KEY_SFTP_HOST, editTextSftpHost.getText().toString());
+        String sftpPort = prefs.getString(KEY_SFTP_PORT, editTextSftpPort.getText().toString());
+        String sftpUser = prefs.getString(KEY_SFTP_USER, editTextSftpUser.getText().toString());
+        String sftpPass = prefs.getString(KEY_SFTP_PASSWORD, editTextSftpPassword.getText().toString());
+        String sftpRemote = prefs.getString(KEY_SFTP_REMOTE_PATH, BASE_PATH + "/indomit_bombinhas.txt");
 
-        editTextOneDriveToken.setText(token);
-        editTextFilePath.setText(filePath);
         editTextSftpHost.setText(sftpHost);
         editTextSftpPort.setText(sftpPort);
         editTextSftpUser.setText(sftpUser);
         editTextSftpPassword.setText(sftpPass);
-        editTextSftpRemotePath.setText(sftpRemote);
+        String filename = sftpRemote.substring(sftpRemote.lastIndexOf('/') + 1);
+        editTextSftpFileName.setText(filename);
     }
 
     /**
      * Salva as configurações
      */
     private void saveConfiguration() {
-        String token = editTextOneDriveToken.getText().toString().trim();
-        String filePath = editTextFilePath.getText().toString().trim();
         String sftpHost = editTextSftpHost.getText().toString().trim();
         String sftpPort = editTextSftpPort.getText().toString().trim();
         String sftpUser = editTextSftpUser.getText().toString().trim();
         String sftpPass = editTextSftpPassword.getText().toString().trim();
-        String sftpRemote = editTextSftpRemotePath.getText().toString().trim();
+        String fileName = editTextSftpFileName.getText().toString().trim();
 
-        if (filePath.isEmpty() && sftpHost.isEmpty()) {
-            Toast.makeText(this, "Informe o caminho do arquivo ou configure SFTP", Toast.LENGTH_SHORT).show();
+        if (sftpHost.isEmpty() || sftpUser.isEmpty() || sftpPort.isEmpty() || sftpPass.isEmpty() || fileName.isEmpty()) {
+            Toast.makeText(this, "Preencha SFTP e nome do arquivo", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String low = filePath.toLowerCase();
-        boolean isHttp = low.startsWith("http://") || low.startsWith("https://");
-        boolean usingSftp = !sftpHost.isEmpty();
-        boolean needsToken = !isHttp && !usingSftp;
+        String sftpRemote = BASE_PATH + "/" + fileName;
 
-        if (needsToken && token.isEmpty()) {
-            Toast.makeText(this, "Insira o token do OneDrive para caminhos OneDrive", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Salvar nas preferências
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(KEY_ONEDRIVE_TOKEN, token);
-        editor.putString(KEY_FILE_PATH, filePath);
         editor.putString(KEY_SFTP_HOST, sftpHost);
         editor.putString(KEY_SFTP_PORT, sftpPort);
         editor.putString(KEY_SFTP_USER, sftpUser);
@@ -130,20 +122,18 @@ public class ConfigurationActivity extends AppCompatActivity {
         editor.apply();
 
         Toast.makeText(this, "Configurações salvas com sucesso!", Toast.LENGTH_SHORT).show();
-        finish(); // Volta para a tela anterior
+        finish();
     }
 
     /**
      * Testa a conexão com OneDrive
      */
-    private void testOneDriveConnection() {
-        String token = editTextOneDriveToken.getText().toString().trim();
-        String filePath = editTextFilePath.getText().toString().trim();
+    private void testSftpConnection() {
         String sftpHost = editTextSftpHost.getText().toString().trim();
         String sftpPort = editTextSftpPort.getText().toString().trim();
         String sftpUser = editTextSftpUser.getText().toString().trim();
         String sftpPass = editTextSftpPassword.getText().toString().trim();
-        String sftpRemote = editTextSftpRemotePath.getText().toString().trim();
+        String sftpRemote = BASE_PATH + "/" + editTextSftpFileName.getText().toString().trim();
 
         if (!sftpHost.isEmpty()) {
             OneDriveManager.testSftpConnection(sftpHost, sftpPort, sftpUser, sftpPass, sftpRemote, new OneDriveManager.OneDriveCallback() {
@@ -169,38 +159,6 @@ public class ConfigurationActivity extends AppCompatActivity {
             });
             return;
         }
-
-        if (filePath.toLowerCase().startsWith("http://") || filePath.toLowerCase().startsWith("https://")) {
-            OneDriveManager.testExternalConnection(filePath, new OneDriveManager.OneDriveCallback() {
-                @Override
-                public void onSuccess(String message) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(ConfigurationActivity.this, "Acesso HTTP OK", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
-
-                @Override
-                public void onError(String error) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(ConfigurationActivity.this, "Erro HTTP: " + error, Toast.LENGTH_LONG).show();
-                        }
-                    });
-                }
-            });
-            return;
-        }
-
-        if (token.isEmpty()) {
-            Toast.makeText(this, "Por favor, insira o token do OneDrive", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        OneDriveManager.testConnection(this, token, new OneDriveManager.OneDriveCallback() {
             @Override
             public void onSuccess(String message) {
                 runOnUiThread(new Runnable() {
@@ -228,31 +186,11 @@ public class ConfigurationActivity extends AppCompatActivity {
      */
     public static boolean isConfigured(android.content.Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String token = prefs.getString(KEY_ONEDRIVE_TOKEN, "");
-        String filePath = prefs.getString(KEY_FILE_PATH, "");
         String sftpHost = prefs.getString(KEY_SFTP_HOST, "");
-        if ((filePath == null || filePath.trim().isEmpty()) && sftpHost.isEmpty()) return false;
-        if (!sftpHost.isEmpty()) return true;
-        String low = filePath == null ? "" : filePath.toLowerCase();
-        boolean isHttp = low.startsWith("http://") || low.startsWith("https://");
-        return isHttp || (!token.isEmpty() && !filePath.isEmpty());
+        String sftpRemote = prefs.getString(KEY_SFTP_REMOTE_PATH, "");
+        return !sftpHost.isEmpty() && !sftpRemote.isEmpty();
     }
 
-    /**
-     * Método estático para obter o token
-     */
-    public static String getOneDriveToken(android.content.Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        return prefs.getString(KEY_ONEDRIVE_TOKEN, "");
-    }
-
-    /**
-     * Método estático para obter o caminho do arquivo
-     */
-    public static String getFilePath(android.content.Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        return prefs.getString(KEY_FILE_PATH, "");
-    }
 
     public static String getSftpHost(android.content.Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
@@ -261,8 +199,8 @@ public class ConfigurationActivity extends AppCompatActivity {
 
     public static int getSftpPort(android.content.Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String p = prefs.getString(KEY_SFTP_PORT, "22");
-        try { return Integer.parseInt(p); } catch (Exception e) { return 22; }
+        String p = prefs.getString(KEY_SFTP_PORT, "65002");
+        try { return Integer.parseInt(p); } catch (Exception e) { return 65002; }
     }
 
     public static String getSftpUser(android.content.Context context) {
@@ -278,5 +216,21 @@ public class ConfigurationActivity extends AppCompatActivity {
     public static String getSftpRemotePath(android.content.Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         return prefs.getString(KEY_SFTP_REMOTE_PATH, "");
+    }
+
+    private void prefillDefaults() {
+        if (editTextSftpHost != null) editTextSftpHost.setText("82.25.72.23");
+        if (editTextSftpPort != null) editTextSftpPort.setText("65002");
+        if (editTextSftpUser != null) editTextSftpUser.setText("u219379728");
+        if (editTextSftpPassword != null) editTextSftpPassword.setText("Doguinh@2511");
+        if (editTextSftpFileName != null) editTextSftpFileName.setText("indomit_bombinhas.txt");
+    }
+
+    private void setSftpFieldsEnabled(boolean enabled) {
+        editTextSftpHost.setEnabled(enabled);
+        editTextSftpPort.setEnabled(enabled);
+        editTextSftpUser.setEnabled(enabled);
+        editTextSftpPassword.setEnabled(enabled);
+        editTextSftpFileName.setEnabled(true);
     }
 }
