@@ -30,13 +30,16 @@ class HHSampleApp {
     this.testFunctionBtn = document.getElementById('test-function-btn');
     this.dataOutput = document.getElementById('data-output');
     this.connectionStatus = document.getElementById('connection-status');
+    this.batteryStatus = document.getElementById('battery-status');
   }
 
   setupEventListeners() {
     // Scan button (equivalente ao onClick="scanCode" do Android)
-    this.scanBtn.addEventListener('click', () => {
-      this.scanCode();
-    });
+    if (this.scanBtn) {
+      this.scanBtn.addEventListener('click', () => {
+        this.scanCode();
+      });
+    }
 
     // Start Inventory (equivalente ao onClick="StartInventory" do Android)
     this.startInventoryBtn.addEventListener('click', () => {
@@ -57,7 +60,7 @@ class HHSampleApp {
   // Inicialização da interface
   initializeUI() {
     this.updateRFIDStatus("Aguardando inicialização...");
-    this.scanResult.textContent = "";
+    if (this.scanResult) this.scanResult.textContent = "";
     this.dataOutput.innerHTML = "";
     this.appendToDataOutput(`[${this.getCurrentTime()}] === SISTEMA INICIADO ===`, 'system');
   }
@@ -97,6 +100,16 @@ class HHSampleApp {
       
       // Habilita os botões após conexão
       this.enableButtons();
+
+      // Simula nível de bateria inicial e atualizações periódicas
+      this.currentBattery = Math.floor(60 + Math.random() * 30);
+      this.updateBatteryUI(this.currentBattery);
+      this.batteryInterval = setInterval(() => {
+        if (this.currentBattery > 5) {
+          if (Math.random() < 0.3) this.currentBattery -= 1;
+          this.updateBatteryUI(this.currentBattery);
+        }
+      }, 30000);
     }, 2000);
   }
 
@@ -128,17 +141,19 @@ class HHSampleApp {
 
   stopScan() {
     this.isScanning = false;
-    this.scanBtn.classList.remove('scanning', 'loading');
-    this.scanBtn.querySelector('.btn-text').textContent = 'SCAN';
-    this.scanBtn.disabled = false;
-    this.scanResult.textContent = "";
+    if (this.scanBtn) {
+      this.scanBtn.classList.remove('scanning', 'loading');
+      this.scanBtn.querySelector('.btn-text').textContent = 'SCAN';
+      this.scanBtn.disabled = false;
+    }
+    if (this.scanResult) this.scanResult.textContent = "";
   }
 
   // Simula o evento de barcode scaneado (equivalente ao dcssdkEventBarcode do Android)
   onBarcodeScanned(barcodeData) {
     console.log(`Barcode scanned: ${barcodeData}`);
     
-    this.scanResult.textContent = `Código: ${barcodeData}`;
+    if (this.scanResult) this.scanResult.textContent = `Código: ${barcodeData}`;
     this.appendToDataOutput(`[${this.getCurrentTime()}] BARCODE: ${barcodeData}`, 'barcode');
     
     this.stopScan();
@@ -276,14 +291,14 @@ class HHSampleApp {
   }
 
   enableButtons() {
-    this.scanBtn.disabled = false;
+    if (this.scanBtn) this.scanBtn.disabled = false;
     this.startInventoryBtn.disabled = false;
     this.testFunctionBtn.disabled = false;
     this.stopInventoryBtn.disabled = true;
   }
 
   disableButtons() {
-    this.scanBtn.disabled = true;
+    if (this.scanBtn) this.scanBtn.disabled = true;
     this.startInventoryBtn.disabled = true;
     this.testFunctionBtn.disabled = true;
     this.stopInventoryBtn.disabled = true;
@@ -341,6 +356,13 @@ class HHSampleApp {
     return randomPrefix + randomSuffix;
   }
 
+  updateBatteryUI(level) {
+    if (!this.batteryStatus) return;
+    this.batteryStatus.textContent = `${level}%`;
+    this.batteryStatus.style.background = level <= 20 ? '#FEE2E2' : '#E5E7EB';
+    this.batteryStatus.style.color = level <= 20 ? '#EF4444' : '#111827';
+  }
+
   getCurrentTime() {
     return new Date().toLocaleTimeString('pt-BR');
   }
@@ -392,9 +414,12 @@ class HHSampleApp {
     if (this.rfidHandler) {
       this.rfidHandler.onDestroy();
     }
-    
+
     if (this.tagSimulationInterval) {
       clearInterval(this.tagSimulationInterval);
+    }
+    if (this.batteryInterval) {
+      clearInterval(this.batteryInterval);
     }
   }
 }
