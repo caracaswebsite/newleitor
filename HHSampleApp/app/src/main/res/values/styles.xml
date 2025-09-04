@@ -17,18 +17,20 @@
     </style>
 
     <!-- Button style for purple buttons -->
-    <style name="PurpleButton" parent="Widget.MaterialComponents.Button">
-        <item name="backgroundTint">@color/app_purple</item>
+    <style name="PurpleButton">
+        <item name="android:background">@drawable/purple_button_background</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
-        <item name="cornerRadius">8dp</item>
         <item name="android:elevation">4dp</item>
     </style>
 
     <!-- Small button style for action buttons -->
-    <style name="SmallPurpleButton" parent="PurpleButton">
+    <style name="SmallPurpleButton">
+        <item name="android:background">@drawable/small_purple_button_background</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textSize">10sp</item>
         <item name="android:minHeight">44dp</item>
-        <item name="cornerRadius">6dp</item>
+        <item name="android:elevation">2dp</item>
     </style>
 </resources>
