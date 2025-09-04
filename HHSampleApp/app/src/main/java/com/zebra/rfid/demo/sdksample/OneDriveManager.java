@@ -245,20 +245,18 @@ public class OneDriveManager {
             return "/me/drive/root:/dados_rfid.txt";
         }
 
-        // Remove barras extras do início
+        // Remove barras extras do início e fim
         String cleanPath = userPath.trim();
         while (cleanPath.startsWith("/")) {
             cleanPath = cleanPath.substring(1);
         }
+        while (cleanPath.endsWith("/")) {
+            cleanPath = cleanPath.substring(0, cleanPath.length() - 1);
+        }
 
-        // Se não começa com me/drive, adiciona o prefixo correto
-        if (!cleanPath.startsWith("me/drive")) {
-            if (cleanPath.isEmpty()) {
-                cleanPath = "dados_rfid.txt";
-            }
-            cleanPath = "/me/drive/root:/" + cleanPath;
-        } else {
-            cleanPath = "/" + cleanPath;
+        // Se está vazio após limpeza, usar nome padrão
+        if (cleanPath.isEmpty()) {
+            cleanPath = "dados_rfid.txt";
         }
 
         // Garantir que termina com .txt
@@ -266,7 +264,10 @@ public class OneDriveManager {
             cleanPath += ".txt";
         }
 
-        Log.d(TAG, "Caminho formatado: " + cleanPath);
-        return cleanPath;
+        // Montar caminho correto OneDrive
+        String finalPath = "/me/drive/root:/" + cleanPath;
+
+        Log.d(TAG, "Caminho original: '" + userPath + "' -> Formatado: '" + finalPath + "'");
+        return finalPath;
     }
 }
