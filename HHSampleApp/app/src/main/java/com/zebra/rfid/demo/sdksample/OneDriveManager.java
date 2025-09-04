@@ -172,22 +172,15 @@ public class OneDriveManager {
      * Salva dados RFID no OneDrive ou URL externa
      */
     public static void saveRFIDData(Context context, String chipId, OneDriveCallback callback) {
-        String token = ConfigurationActivity.getOneDriveToken(context);
-        String filePath = ConfigurationActivity.getFilePath(context);
         String sHost = ConfigurationActivity.getSftpHost(context);
         int sPort = ConfigurationActivity.getSftpPort(context);
         String sUser = ConfigurationActivity.getSftpUser(context);
         String sPass = ConfigurationActivity.getSftpPassword(context);
         String sRemote = ConfigurationActivity.getSftpRemotePath(context);
 
-        boolean isHttp = filePath != null && (filePath.toLowerCase(Locale.ROOT).startsWith("http://") || filePath.toLowerCase(Locale.ROOT).startsWith("https://"));
-        boolean usingSftp = sHost != null && !sHost.trim().isEmpty();
-        if ((filePath == null || filePath.trim().isEmpty()) && !usingSftp) {
-            callback.onError("Defina o caminho do arquivo ou configure SFTP nas Configurações.");
-            return;
-        }
-        if (!isHttp && !usingSftp && (token == null || token.isEmpty())) {
-            callback.onError("Token OneDrive não definido para caminhos OneDrive.");
+        boolean usingSftp = sHost != null && !sHost.trim().isEmpty() && sRemote != null && !sRemote.trim().isEmpty();
+        if (!usingSftp) {
+            callback.onError("SFTP não configurado. Abra CONFIG e preencha os dados.");
             return;
         }
 
@@ -207,53 +200,14 @@ public class OneDriveManager {
             @Override
             protected String doInBackground(Void... voids) {
                 try {
-                    if (usingSftp) {
-                        String res = sftpAppendLine(sHost, sPort, sUser, sPass, sRemote, csvLine);
-                        if (res.startsWith("RFID salvo")) {
-                            boolean verified = sftpVerifyContains(sHost, sPort, sUser, sPass, sRemote, csvLine);
-                            success = verified;
-                            return verified ? res : "Erro SFTP: verificação falhou (linha não encontrada)";
-                        }
-                        success = false;
-                        return res;
+                    String res = sftpAppendLine(sHost, sPort, sUser, sPass, sRemote, csvLine);
+                    if (res.startsWith("RFID salvo")) {
+                        boolean verified = sftpVerifyContains(sHost, sPort, sUser, sPass, sRemote, csvLine);
+                        success = verified;
+                        return verified ? res : "Erro SFTP: verificação falhou (linha não encontrada)";
                     }
-                    String low = filePath == null ? "" : filePath.trim().toLowerCase(Locale.ROOT);
-                    boolean looksUrl = low.startsWith("http://") || low.startsWith("https://");
-                    if (looksUrl && isExternalHttpUrl(filePath)) {
-                        String lowUrl = filePath.toLowerCase(Locale.ROOT);
-                        boolean appendMode = lowUrl.endsWith(".php") || lowUrl.contains("append=1");
-                        if (appendMode) {
-                            String res = uploadExternalAppend(filePath, csvLine);
-                            if (res.startsWith("Erro ")) return res;
-                            boolean verified = verifyExternalAppend(filePath, csvLine);
-                            success = verified;
-                            return verified ? res : "Erro HTTP: verificação falhou (linha não encontrada)";
-                        } else {
-                            String existing = getExternalContent(filePath);
-                            String newContent = existing + csvLine;
-                            String res = uploadExternalFile(filePath, newContent);
-                            if (res.startsWith("Erro ")) return res;
-                            boolean verified = verifyExternalAppend(filePath, csvLine);
-                            success = verified;
-                            return verified ? res : "Erro HTTP: verificação falhou (linha não encontrada)";
-                        }
-                    }
-                    if (looksUrl && !isSharingUrl(filePath)) {
-                        return "Erro 400: URL não suportada. Use link OneDrive (1drv.ms) ou um caminho/URL HTTP do seu servidor.";
-                    }
-                    if (isSharingUrl(filePath)) {
-                        DriveItemRef ref = resolveSharedDriveItem(token, filePath);
-                        if (ref == null) {
-                            return "Erro 400: Link de compartilhamento inválido. Use um link 1drv.ms válido ou informe apenas o caminho (ex: logs/dados_rfid.txt).";
-                        }
-                        String existingContent = getFileContentByItem(token, ref);
-                        String newContent = existingContent + csvLine;
-                        return uploadFileByItem(token, ref, newContent);
-                    } else {
-                        String existingContent = getFileContent(token, filePath);
-                        String newContent = existingContent + csvLine;
-                        return uploadFile(token, filePath, newContent);
-                    }
+                    success = false;
+                    return res;
                 } catch (Exception e) {
                     Log.e(TAG, "Erro ao salvar dados RFID", e);
                     return "Erro ao salvar: " + e.getMessage();
