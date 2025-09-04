@@ -126,7 +126,7 @@ public class ConfigurationActivity extends AppCompatActivity {
     }
 
     /**
-     * Testa a conexão com OneDrive
+     * Testa a conexão SFTP
      */
     private void testSftpConnection() {
         String sftpHost = editTextSftpHost.getText().toString().trim();
@@ -135,36 +135,18 @@ public class ConfigurationActivity extends AppCompatActivity {
         String sftpPass = editTextSftpPassword.getText().toString().trim();
         String sftpRemote = BASE_PATH + "/" + editTextSftpFileName.getText().toString().trim();
 
-        if (!sftpHost.isEmpty()) {
-            OneDriveManager.testSftpConnection(sftpHost, sftpPort, sftpUser, sftpPass, sftpRemote, new OneDriveManager.OneDriveCallback() {
-                @Override
-                public void onSuccess(String message) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(ConfigurationActivity.this, "SFTP OK", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
-
-                @Override
-                public void onError(String error) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(ConfigurationActivity.this, "Erro SFTP: " + error, Toast.LENGTH_LONG).show();
-                        }
-                    });
-                }
-            });
+        if (sftpHost.isEmpty() || sftpPort.isEmpty() || sftpUser.isEmpty() || sftpPass.isEmpty() || sftpRemote.isEmpty()) {
+            Toast.makeText(ConfigurationActivity.this, "Preencha os campos SFTP", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        OneDriveManager.testSftpConnection(sftpHost, sftpPort, sftpUser, sftpPass, sftpRemote, new OneDriveManager.OneDriveCallback() {
             @Override
             public void onSuccess(String message) {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(ConfigurationActivity.this, "Conexão com OneDrive OK!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(ConfigurationActivity.this, "SFTP OK", Toast.LENGTH_SHORT).show();
                     }
                 });
             }
@@ -174,7 +156,7 @@ public class ConfigurationActivity extends AppCompatActivity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(ConfigurationActivity.this, "Erro na conexão: " + error, Toast.LENGTH_LONG).show();
+                        Toast.makeText(ConfigurationActivity.this, "Erro SFTP: " + error, Toast.LENGTH_LONG).show();
                     }
                 });
             }
