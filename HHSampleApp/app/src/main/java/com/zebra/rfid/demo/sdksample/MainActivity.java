@@ -255,30 +255,8 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
 
             sb.append(tagId + " ,   " + rssi + "\n");
 
-            // Sincronizar automaticamente com OneDrive se configurado
-            if (OneDriveManager.isConfigured(this)) {
-                String formattedChipId = OneDriveManager.formatChipId(tagId);
-                OneDriveManager.saveRFIDData(this, formattedChipId, new OneDriveManager.OneDriveCallback() {
-                    @Override
-                    public void onSuccess(String message) {
-                        updateSyncStatus("RFID " + formattedChipId + " sincronizado!", true);
-                    }
-
-                    @Override
-                    public void onError(String error) {
-                        updateSyncStatus("Erro sync: " + error, false);
-                    }
-                });
-            } else {
-                // Mostrar que OneDrive não está configurado
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        syncStatus.setText("Não config");
-                        syncStatus.setBackgroundColor(getResources().getColor(R.color.error_color));
-                    }
-                });
-            }
+            // Usar RFIDSyncManager para gerenciar a sincronização
+            syncManager.addRFIDRead(tagId);
         }
         runOnUiThread(new Runnable() {
             @Override
