@@ -1,0 +1,175 @@
+package com.zebra.rfid.demo.sdksample;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.zebra.rfid.api3.TagData;
+
+public class MainActivity extends AppCompatActivity {
+
+    // UI
+    TextView statusTextViewRFID; // usado por RFIDHandler
+    private TextView batteryStatus;
+    private TextView oneDriveStatus;
+    private TextView editTextRfid;
+    private TextView tagIdLabel;
+    private TextView readingTimeLabel;
+    private TextView syncStatus;
+    private Button buttonUniqueMode;
+
+    // RFID
+    private RFIDHandler rfidHandler = new RFIDHandler();
+    private RFIDSyncManager syncManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // Bind views
+        statusTextViewRFID = findViewById(R.id.textViewStatusrfid);
+        batteryStatus = findViewById(R.id.batteryStatus);
+        oneDriveStatus = findViewById(R.id.oneDriveStatus);
+        editTextRfid = findViewById(R.id.edittextrfid);
+        tagIdLabel = findViewById(R.id.TagID);
+        readingTimeLabel = findViewById(R.id.ReadingTime);
+        syncStatus = findViewById(R.id.syncStatus);
+        buttonUniqueMode = findViewById(R.id.buttonUniqueMode);
+
+        // Config button
+        Button buttonConfig = findViewById(R.id.buttonConfig);
+        buttonConfig.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, ConfigurationActivity.class));
+            }
+        });
+
+        // Unique mode toggle
+        buttonUniqueMode.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                boolean enabled = !RFIDSyncManager.isUniqueModeEnabled();
+                RFIDSyncManager.setUniqueModeEnabled(enabled);
+                updateUniqueModeButton();
+            }
+        });
+        updateUniqueModeButton();
+
+        // Sync manager
+        syncManager = RFIDSyncManager.getInstance(getApplicationContext());
+        syncManager.setSyncStatusListener(new RFIDSyncManager.SyncStatusListener() {
+            @Override
+            public void onCountersUpdated(int totalReads, int pendingCount, int totalSent) {
+                // Show compact summary in header
+                if (syncStatus != null) {
+                    syncStatus.setText("Lidas:" + totalReads + " Pend:" + pendingCount + " Env:" + totalSent);
+                }
+            }
+            @Override
+            public void onSyncStatusChanged(String status, boolean success) {
+                if (oneDriveStatus != null) {
+                    oneDriveStatus.setText(status);
+                    oneDriveStatus.setTextColor(getResources().getColor(success ? R.color.success_color : R.color.error_color));
+                }
+            }
+            @Override
+            public void onChipStatusChanged(String chipId, boolean sent, String timestamp) {
+                // optional visual feedback; keep minimal
+            }
+        });
+
+        // Show initial config status
+        updateConfigStatus();
+
+        // Init RFID
+        rfidHandler.setMainActivity(this);
+        rfidHandler.onCreate(this);
+    }
+
+    private void updateConfigStatus() {
+        boolean configured = OneDriveManager.isConfigured(this);
+        if (oneDriveStatus != null) {
+            oneDriveStatus.setText(configured ? "Configurado" : "Não configurado");
+            oneDriveStatus.setTextColor(getResources().getColor(configured ? R.color.success_color : R.color.error_color));
+        }
+    }
+
+    private void updateUniqueModeButton() {
+        boolean enabled = RFIDSyncManager.isUniqueModeEnabled();
+        if (buttonUniqueMode != null) {
+            buttonUniqueMode.setText(enabled ? "MODO ÚNICO: ON" : "MODO ÚNICO: OFF");
+        }
+    }
+
+    // Buttons in layout
+    public void StartInventory(View view) { rfidHandler.performInventory(); }
+    public void StopInventory(View view) { rfidHandler.stopInventory(); }
+    public void testFunction(View view) { rfidHandler.testFunction(); }
+
+    // Callbacks from RFIDHandler
+    public void handleTagdata(TagData[] tagData) {
+        if (tagData == null || tagData.length == 0) return;
+        for (TagData t : tagData) {
+            if (t == null) continue;
+            String id = t.getTagID();
+            long now = System.currentTimeMillis();
+            java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
+            String time = df.format(new java.util.Date(now));
+
+            // Update header labels
+            if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
+            if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
+
+            // Append to list
+            if (editTextRfid != null) {
+                String prev = editTextRfid.getText() == null ? "" : editTextRfid.getText().toString();
+                editTextRfid.setText(prev + id + "\n");
+            }
+
+            // Queue for sync (with unique mode filtering inside manager)
+            if (syncManager != null) {
+                syncManager.addRFIDRead(id);
+            }
+        }
+    }
+
+    public void handleTriggerPress(boolean pressed) {
+        if (pressed) rfidHandler.performInventory(); else rfidHandler.stopInventory();
+    }
+
+    public void barcodeData(String val) {
+        Toast.makeText(this, "BARCODE: " + val, Toast.LENGTH_SHORT).show();
+    }
+
+    public void sendToast(String val) {
+        Toast.makeText(this, val, Toast.LENGTH_SHORT).show();
+    }
+
+    public void updateBatteryLevel(int level) {
+        if (batteryStatus != null) batteryStatus.setText(level + "%");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateConfigStatus();
+        rfidHandler.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        rfidHandler.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        rfidHandler.onDestroy();
+    }
+}
