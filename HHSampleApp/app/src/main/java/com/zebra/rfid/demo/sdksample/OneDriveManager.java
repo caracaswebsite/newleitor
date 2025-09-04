@@ -163,10 +163,15 @@ public class OneDriveManager {
             @Override
             protected String doInBackground(Void... voids) {
                 try {
+                    String low = filePath == null ? "" : filePath.trim().toLowerCase(Locale.ROOT);
+                    boolean looksUrl = low.startsWith("http://") || low.startsWith("https://");
+                    if (looksUrl && !isSharingUrl(filePath)) {
+                        return "Erro 400: O caminho informado é um link que não é do OneDrive. Use um link 1drv.ms/OneDrive com permissão de edição ou informe apenas o caminho como 'pasta/arquivo.txt'.";
+                    }
                     if (isSharingUrl(filePath)) {
                         DriveItemRef ref = resolveSharedDriveItem(token, filePath);
                         if (ref == null) {
-                            return "Erro 400: Link de compartilhamento inválido. Use um link válido ou informe apenas o caminho (ex: pasta/dados_rfid.txt).";
+                            return "Erro 400: Link de compartilhamento inválido. Use um link 1drv.ms válido ou informe apenas o caminho (ex: logs/dados_rfid.txt).";
                         }
                         String existingContent = getFileContentByItem(token, ref);
                         String newContent = existingContent + csvLine;
