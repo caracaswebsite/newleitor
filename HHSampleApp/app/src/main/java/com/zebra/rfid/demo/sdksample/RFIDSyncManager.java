@@ -38,6 +38,7 @@ public class RFIDSyncManager {
     public interface SyncStatusListener {
         void onCountersUpdated(int totalReads, int pendingCount, int totalSent);
         void onSyncStatusChanged(String status, boolean success);
+        void onChipStatusChanged(String chipId, boolean sent, String timestamp);
     }
     
     /**
