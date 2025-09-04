@@ -5,15 +5,16 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
   color: #0f172a;
-  background: #f8fafc;
+  background: #f5f5f5;
   display: grid;
   grid-template-rows: auto 1fr auto;
 }
 
-/* === HEADER (estrutura original mantida) === */
+/* === HEADER (fundo roxo como Android) === */
 .header-bar {
-  background: #0ea5e9;
+  background: #6B46C1; /* Roxo igual ao Android */
   color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 .header-inner {
   max-width: 960px;
@@ -23,7 +24,12 @@ body {
   align-items: center;
   justify-content: space-between;
 }
-.brand-title { margin: 0; font-size: 20px; font-weight: 700; }
+.brand-title { 
+  margin: 0; 
+  font-size: 20px; 
+  font-weight: 700; 
+  color: white;
+}
 .status-badge {
   background: rgba(255,255,255,0.2);
   border: 1px solid rgba(255,255,255,0.35);
@@ -32,13 +38,10 @@ body {
   font-size: 12px;
   font-weight: 600;
   transition: all 0.3s ease;
-}
-.status-badge.connected {
-  background: #10b981;
-  border-color: #059669;
+  color: white;
 }
 
-/* === MAIN CONTENT (estrutura original + ConnectFragment) === */
+/* === MAIN CONTENT === */
 .main-content { 
   max-width: 960px; 
   margin: 24px auto; 
@@ -48,152 +51,91 @@ body {
 .card {
   background: #fff;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* === CONNECTFRAGMENT SPECIFIC STYLES === */
-.connection-card {
+.rfid-card {
   max-width: 600px;
   margin: 0 auto;
 }
 
-.connection-container {
+.rfid-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
-/* Protocol Selection (baseado no RadioGroup do Android) */
-.protocol-section {
-  text-align: center;
+/* === STATUS SECTION === */
+.status-section {
+  margin-bottom: 16px;
+}
+
+.status-row {
   margin-bottom: 8px;
 }
 
-.protocol-selection {
-  margin-top: 8px;
-}
-
-.radio-group {
-  display: inline-flex;
-  background: #e2e8f0;
-  border-radius: 10px;
-  padding: 4px;
-  margin: 0 5px;
-  border: 1px solid #cbd5e1;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.radio-group input[type="radio"] {
-  display: none;
-}
-
-.protocol-option {
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: #64748b;
-  min-width: 80px;
-  text-align: center;
-  border: none;
-  background: transparent;
-  user-select: none;
-}
-
-.protocol-option.active,
-.radio-group input[type="radio"]:checked + .protocol-option {
-  background: #0ea5e9;
-  color: white;
-  box-shadow: 0 2px 4px rgba(14, 165, 233, 0.3);
-  transform: translateY(-1px);
-}
-
-.protocol-option:hover:not(.active) {
-  background: #cbd5e1;
-  color: #475569;
-}
-
-/* Connection Fields (baseado nos EditText do Android) */
-.connection-fields {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin: 16px 0;
-}
-
-.input-group {
-  width: 100%;
-  max-width: 320px;
-}
-
-.connection-input {
-  width: 100%;
-  padding: 14px 16px;
-  border: 2px solid #e2e8f0;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  background: #fafafa;
-  font-family: inherit;
-}
-
-.connection-input:focus {
-  outline: none;
-  border-color: #0ea5e9;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
-}
-
-.connection-input:invalid {
-  border-color: #ef4444;
-}
-
-.connection-input.error {
-  border-color: #ef4444;
-  background: #fef2f2;
-}
-
-.connect-button {
-  background: #0ea5e9;
-  color: white;
-  border: none;
-  padding: 14px 32px;
-  border-radius: 10px;
+.status-label {
   font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.status-value {
+  padding: 12px 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  min-height: 48px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+/* === SCAN BUTTON (roxo grande como Android) === */
+.scan-section {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.scan-button {
+  background: #6B46C1; /* Roxo igual ao Android */
+  color: white;
+  border: none;
+  padding: 16px 48px;
+  border-radius: 8px;
+  font-size: 18px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
-  min-width: 140px;
-  box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.3);
+  min-width: 200px;
+  box-shadow: 0 4px 6px -1px rgba(107, 70, 193, 0.3);
   font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
-.connect-button:hover:not(:disabled) {
-  background: #0284c7;
+.scan-button:hover:not(:disabled) {
+  background: #553C9A;
   transform: translateY(-1px);
-  box-shadow: 0 6px 12px -1px rgba(14, 165, 233, 0.4);
+  box-shadow: 0 6px 12px -1px rgba(107, 70, 193, 0.4);
 }
 
-.connect-button:disabled {
-  background: #94a3b8;
+.scan-button:active {
+  transform: translateY(0);
+}
+
+.scan-button:disabled {
+  background: #9CA3AF;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-.connect-button.connecting {
-  background: #f59e0b;
-}
-
-.connect-button.connected {
-  background: #10b981;
+.scan-button.scanning {
+  background: #F59E0B;
 }
 
 .loading-spinner {
@@ -205,16 +147,16 @@ body {
   border-radius: 50%;
   animation: spin 1s linear infinite;
   position: absolute;
-  right: 14px;
+  right: 16px;
   top: 50%;
   transform: translateY(-50%);
 }
 
-.connect-button.loading .loading-spinner {
+.scan-button.loading .loading-spinner {
   display: block;
 }
 
-.connect-button.loading .btn-text {
+.scan-button.loading .btn-text {
   margin-right: 24px;
 }
 
@@ -223,104 +165,158 @@ body {
   100% { transform: translateY(-50%) rotate(360deg); }
 }
 
-/* Reader Information (baseado nos TextViews do Android) */
-.reader-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
+/* === RESULT SECTION === */
+.result-section {
+  margin: 16px 0;
 }
 
-.info-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background: #f8fafc;
-  border-radius: 8px;
-  border-left: 4px solid #e2e8f0;
-  transition: all 0.3s ease;
-}
-
-.info-row.connected {
-  border-left-color: #10b981;
-  background: #f0fdf4;
-}
-
-.info-label {
-  font-weight: 700;
-  color: #475569;
-  font-size: 13px;
-  flex: 1;
-}
-
-.info-value {
-  color: #0f172a;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 12px;
-  font-weight: 600;
-  flex: 1;
-  text-align: right;
-  background: #fff;
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid #e2e8f0;
-}
-
-/* Navigation Menu (simula Navigation Drawer do Android) */
-.navigation-menu {
-  margin-top: 24px;
-  padding: 20px;
-  background: #f8fafc;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-}
-
-.menu-title {
-  margin: 0 0 16px 0;
+.result-label {
   font-size: 16px;
-  font-weight: 700;
-  color: #475569;
-  text-align: center;
-}
-
-.menu-items {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 8px;
-}
-
-.menu-item {
-  background: #fff;
-  border: 2px solid #e2e8f0;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-size: 14px;
   font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.result-value {
+  padding: 12px 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  min-height: 48px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+/* === ACTION BUTTONS (3 botões como Android) === */
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.action-btn {
+  background: #6B46C1; /* Roxo igual ao Android */
+  color: white;
+  border: none;
+  padding: 12px 8px;
+  border-radius: 6px;
+  font-size: 10px; /* Texto pequeno como Android */
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #475569;
-  text-align: left;
   font-family: inherit;
-  width: 100%;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.menu-item:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+.action-btn:hover:not(:disabled) {
+  background: #553C9A;
   transform: translateY(-1px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px -1px rgba(107, 70, 193, 0.3);
 }
 
-.menu-item:active {
+.action-btn:active {
   transform: translateY(0);
 }
 
-.hidden {
-  display: none !important;
+.action-btn:disabled {
+  background: #9CA3AF;
+  cursor: not-allowed;
+  transform: none;
 }
 
-/* === FOOTER (estrutura original mantida) === */
+.action-btn.active {
+  background: #10B981; /* Verde quando ativo */
+}
+
+.action-btn.stop {
+  background: #EF4444; /* Vermelho para stop */
+}
+
+/* === TAG INFO (TAG ID e RSSI) === */
+.tag-info {
+  margin: 16px 0 8px 0;
+}
+
+.tag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+
+.tag-label, .rssi-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #374151;
+}
+
+.tag-label {
+  flex: 1;
+}
+
+.rssi-label {
+  flex: 2;
+  text-align: right;
+}
+
+/* === DATA DISPLAY (ScrollView como Android) === */
+.data-display {
+  margin-top: 8px;
+}
+
+.scroll-area {
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  height: 200px; /* Altura fixa como Android */
+  overflow-y: auto;
+  padding: 12px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #1f2937;
+  white-space: pre-wrap;
+}
+
+.scroll-area:empty::before {
+  content: 'Aguardando dados...';
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+.scroll-area .tag-entry {
+  margin-bottom: 8px;
+  padding: 8px;
+  background: #f8fafc;
+  border-left: 3px solid #6B46C1;
+  border-radius: 4px;
+}
+
+.scroll-area .tag-id {
+  font-weight: bold;
+  color: #6B46C1;
+}
+
+.scroll-area .tag-rssi {
+  color: #059669;
+  font-weight: 600;
+}
+
+.scroll-area .tag-timestamp {
+  color: #6B7280;
+  font-size: 11px;
+}
+
+/* === FOOTER === */
 .footer-bar { 
   background: #f1f5f9; 
   border-top: 1px solid #e2e8f0; 
@@ -334,48 +330,44 @@ body {
   text-align: center;
 }
 
-/* === RESPONSIVE (mantendo compatibilidade) === */
+/* === RESPONSIVE === */
 @media (max-width: 600px) {
   .header-inner, .footer-inner { padding: 12px; }
   .main-content { margin: 16px auto; padding: 0 12px; }
   
-  .connection-card {
+  .rfid-card {
     margin: 8px;
-    padding: 20px;
+    padding: 16px;
   }
   
-  .radio-group {
+  .action-buttons {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .action-btn {
+    font-size: 12px;
+    padding: 14px 16px;
+  }
+  
+  .scan-button {
     width: 100%;
-    margin: 0;
+    padding: 16px 24px;
   }
   
-  .protocol-option {
-    flex: 1;
-    min-width: auto;
-  }
-  
-  .input-group {
-    max-width: none;
-  }
-  
-  .info-row {
+  .tag-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 4px;
   }
   
-  .info-value {
+  .rssi-label {
     text-align: left;
-    width: 100%;
-  }
-
-  .menu-items {
-    grid-template-columns: 1fr;
   }
 }
 
-/* Animations */
-.info-row:not(.hidden) {
+/* === ANIMATIONS === */
+.tag-entry {
   animation: fadeInUp 0.3s ease-out;
 }
 
@@ -390,12 +382,12 @@ body {
   }
 }
 
-/* Toast Notifications (simula Snackbar do Android) */
+/* === TOAST NOTIFICATIONS === */
 .toast {
   position: fixed;
   top: 80px;
   right: 20px;
-  background: #0ea5e9;
+  background: #6B46C1;
   color: white;
   padding: 12px 16px;
   border-radius: 8px;
@@ -409,13 +401,13 @@ body {
 }
 
 .toast.toast-error {
-  background: #ef4444;
+  background: #EF4444;
 }
 
 .toast.toast-success {
-  background: #10b981;
+  background: #10B981;
 }
 
 .toast.toast-info {
-  background: #0ea5e9;
+  background: #6B46C1;
 }

@@ -3,147 +3,74 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Novo Leitor RFID - Connect</title>
+    <title>SDKSample - Novo Leitor RFID</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <!-- Header mantendo a estrutura original -->
+    <!-- Header igual ao Android (fundo roxo) -->
     <header class="header-bar">
       <div class="header-inner">
-        <h1 class="brand-title">Novo Leitor RFID</h1>
-        <span class="status-badge" id="connection-status">Desconectado</span>
+        <h1 class="brand-title">SDKSample</h1>
+        <span class="status-badge" id="connection-status">Online</span>
       </div>
     </header>
 
-    <!-- Main content - ConnectFragment Interface -->
+    <!-- Main content - Interface HHSampleApp -->
     <main class="main-content">
-      <section class="card connection-card">
-        <div class="connection-container">
+      <section class="card rfid-card">
+        <div class="rfid-container">
           
-          <!-- Protocol Selection (igual ao Android RadioGroup) -->
-          <div class="protocol-section">
-            <div class="protocol-selection">
-              <div class="radio-group">
-                <input type="radio" id="ziotc" name="protocol" value="ZIOTC" checked>
-                <label for="ziotc" class="protocol-option active">ZIOTC</label>
-                
-                <input type="radio" id="llrp" name="protocol" value="LLRP">
-                <label for="llrp" class="protocol-option">LLRP</label>
-              </div>
+          <!-- RFID Status (equivalente ao TextView do Android) -->
+          <div class="status-section">
+            <div class="status-row">
+              <span class="status-label">RFID Status:</span>
+            </div>
+            <div class="status-value" id="rfid-status">
+              <!-- Status será preenchido via JavaScript -->
             </div>
           </div>
 
-          <!-- Connection Fields (igual aos EditText do Android) -->
-          <div class="connection-fields">
-            <div class="input-group">
-              <input 
-                type="text" 
-                id="ip-address" 
-                class="connection-input" 
-                placeholder="Enter IP Address" 
-                value="fxr90-a24194.zebra.lan"
-                pattern="[0-9a-zA-Z.-]+"
-              >
-            </div>
-            
-            <div class="input-group" id="password-group">
-              <input 
-                type="password" 
-                id="password" 
-                class="connection-input" 
-                placeholder="Enter Password"
-              >
-            </div>
-            
-            <button id="connect-btn" class="connect-button">
-              <span class="btn-text">Connect</span>
+          <!-- Scan Button (botão roxo grande igual ao Android) -->
+          <div class="scan-section">
+            <button id="scan-btn" class="scan-button">
+              <span class="btn-text">SCAN</span>
               <span class="loading-spinner"></span>
             </button>
           </div>
 
-          <!-- Reader Information (igual aos TextViews do Android) -->
-          <div class="reader-info">
-            <div class="info-row">
-              <span class="info-label">Status:</span>
-              <span class="info-value" id="status-value">Not Connected</span>
-            </div>
-            
-            <div class="info-row hidden" id="reader-id-row">
-              <span class="info-label">Reader ID:</span>
-              <span class="info-value" id="reader-id-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">ModelName:</span>
-              <span class="info-value" id="model-name-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">Communication Standard:</span>
-              <span class="info-value" id="comm-standard-value">-</span>
-            </div>
-            
-            <div class="info-row hidden" id="country-code-row">
-              <span class="info-label">Country Code:</span>
-              <span class="info-value" id="country-code-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">FirmwareVersion:</span>
-              <span class="info-value" id="firmware-version-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">RSSI Filter:</span>
-              <span class="info-value" id="rssi-filter-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">SDK Version:</span>
-              <span class="info-value" id="sdk-version-value">3.0.4.192</span>
+          <!-- Scan Result (equivalente ao TextView do Android) -->
+          <div class="result-section">
+            <div class="result-label">Scan Result</div>
+            <div class="result-value" id="scan-result">
+              <!-- Resultado do scan será exibido aqui -->
             </div>
           </div>
 
-          <!-- Navigation Menu quando conectado (simula Navigation Drawer) -->
-          <div class="navigation-menu hidden" id="navigation-menu">
-            <h3 class="menu-title">📋 Funcionalidades</h3>
-            <div class="menu-items">
-              <button class="menu-item" data-nav="inventory">
-                📋 Inventory
-              </button>
-              <button class="menu-item" data-nav="tag-settings">
-                🏷️ Tag Settings
-              </button>
-              <button class="menu-item" data-nav="singulation">
-                🎯 Singulation
-              </button>
-              <button class="menu-item" data-nav="prefilter">
-                🔍 Prefilter
-              </button>
-              <button class="menu-item" data-nav="capabilities">
-                ⚙️ Reader Capabilities
-              </button>
-              <button class="menu-item" data-nav="device-status">
-                📊 Device Status
-              </button>
-              <button class="menu-item" data-nav="access-operations">
-                🔧 Access Operations
-              </button>
-              <button class="menu-item" data-nav="trigger-settings">
-                ⚡ Trigger Settings
-              </button>
-              <button class="menu-item" data-nav="regulatory">
-                📜 Regulatory
-              </button>
-              <button class="menu-item" data-nav="antenna-config">
-                📡 Antenna RF Configuration
-              </button>
-              <button class="menu-item" data-nav="firmware">
-                🔄 Firmware Update
-              </button>
-              <button class="menu-item" data-nav="json">
-                🗂️ Mode JSON
-              </button>
+          <!-- Action Buttons (3 botões igual ao Android) -->
+          <div class="action-buttons">
+            <button id="start-inventory-btn" class="action-btn">
+              <span class="btn-text">START INVENTORY</span>
+            </button>
+            <button id="stop-inventory-btn" class="action-btn">
+              <span class="btn-text">STOP INVENTORY</span>
+            </button>
+            <button id="test-function-btn" class="action-btn">
+              <span class="btn-text">TESTFUNCTION</span>
+            </button>
+          </div>
+
+          <!-- TAG ID and RSSI Labels (equivalente aos TextViews do Android) -->
+          <div class="tag-info">
+            <div class="tag-row">
+              <span class="tag-label">TAG ID:</span>
+              <span class="rssi-label">RSSI:</span>
+            </div>
+          </div>
+
+          <!-- ScrollView Area (grande área para exibir dados igual ao Android) -->
+          <div class="data-display">
+            <div class="scroll-area" id="data-output">
+              <!-- Dados dos tags serão exibidos aqui -->
             </div>
           </div>
 
@@ -151,13 +78,13 @@
       </section>
     </main>
 
-    <!-- Footer mantendo a estrutura original -->
+    <!-- Footer mantendo estrutura original -->
     <footer class="footer-bar">
-      <div class="footer-inner">&copy; <span id="year"></span> Novo Leitor RFID - Connect</div>
+      <div class="footer-inner">&copy; <span id="year"></span> SDKSample - Novo Leitor RFID</div>
     </footer>
 
     <!-- Scripts -->
-    <script src="/connect-fragment.js"></script>
+    <script src="/hh-sample.js"></script>
     <script>
       document.getElementById('year').textContent = new Date().getFullYear();
     </script>
