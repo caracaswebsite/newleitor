@@ -54,6 +54,14 @@ class HHSampleApp {
     });
   }
 
+  // Inicialização da interface
+  initializeUI() {
+    this.updateRFIDStatus("Aguardando inicialização...");
+    this.scanResult.textContent = "";
+    this.dataOutput.innerHTML = "";
+    this.appendToDataOutput(`[${this.getCurrentTime()}] === SISTEMA INICIADO ===`, 'system');
+  }
+
   // Equivalente ao onCreate() do Android
   initializeRFIDHandler() {
     console.log("Initializing RFID Handler...");
