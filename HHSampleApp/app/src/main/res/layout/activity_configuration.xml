@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_light"
+    tools:context=".ConfigurationActivity">
+
+    <!-- Header Bar (Purple like main activity) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/app_purple"
+        android:padding="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:elevation="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Configurações OneDrive"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Main Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="24dp">
+
+        <!-- Configuration Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_background"
+            android:padding="24dp"
+            android:elevation="4dp">
+
+            <!-- Instructions -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Configure as credenciais do OneDrive para sincronização automática dos dados RFID"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:layout_marginBottom="24dp"
+                android:gravity="center" />
+
+            <!-- OneDrive Token Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Token de Acesso OneDrive:"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/editTextOneDriveToken"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:hint="Cole aqui seu token do OneDrive"
+                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:inputType="textPassword"
+                android:layout_marginBottom="20dp" />
+
+            <!-- File Path Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Caminho do Arquivo (.txt):"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/editTextFilePath"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:hint="/drive/items/pasta/arquivo_rfid.txt"
+                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:inputType="text"
+                android:layout_marginBottom="20dp" />
+
+            <!-- File Format Info -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Formato do arquivo: data,hora,chip_rfid\nExemplo: 21082025,21:23:00,12221"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:background="@color/tag_background"
+                android:padding="12dp"
+                android:fontFamily="monospace"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <Button
+                    android:id="@+id/buttonTestConnection"
+                    style="@style/SmallPurpleButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:text="TESTAR CONEXÃO"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/buttonSaveConfig"
+                    style="@style/PurpleButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:text="SALVAR CONFIG"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <!-- Help Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="💡 Como obter o token OneDrive:\n1. Acesse: https://graph.microsoft.com/\n2. Faça login com sua conta Microsoft\n3. Vá em 'Access Token' e copie o token\n4. Cole no campo acima"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:layout_marginTop="20dp"
+                android:lineSpacingExtra="2dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>
