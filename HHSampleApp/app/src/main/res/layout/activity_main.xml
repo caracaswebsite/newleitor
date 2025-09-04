@@ -46,177 +46,170 @@
         android:layout_height="match_parent"
         android:padding="24dp">
 
-        <androidx.cardview.widget.CardView
+        <!-- Card Container using LinearLayout -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/card_background"
+            android:orientation="vertical"
+            android:background="@color/card_background"
+            android:padding="24dp"
+            android:elevation="4dp"
             android:layout_marginBottom="24dp">
 
+            <!-- RFID Status Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="RFID Status:"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/textViewStatusrfid"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Scan Button (Large purple button) -->
+            <Button
+                android:id="@+id/scan"
+                style="@style/PurpleButton"
+                android:layout_width="200dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:text="SCAN"
+                android:textSize="18sp"
+                android:onClick="scanCode"
+                android:layout_marginVertical="20dp" />
+
+            <!-- Scan Result Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Scan Result"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/scanResult"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:text="Scan Result"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Action Buttons (3 buttons in a row) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp">
+                android:orientation="horizontal"
+                android:layout_marginBottom="20dp">
 
-                <!-- RFID Status Section -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="RFID Status:"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp" />
-
-                <TextView
-                    android:id="@+id/textViewStatusrfid"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="@color/background_input"
-                    android:padding="12dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    android:fontFamily="monospace"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="20dp" />
-
-                <!-- Scan Button (Large purple button) -->
                 <Button
-                    android:id="@+id/scan"
-                    style="@style/PurpleButton"
-                    android:layout_width="200dp"
-                    android:layout_height="56dp"
-                    android:layout_gravity="center"
-                    android:text="SCAN"
-                    android:textSize="18sp"
-                    android:onClick="scanCode"
-                    android:layout_marginVertical="20dp" />
+                    android:id="@+id/TestButton"
+                    style="@style/SmallPurpleButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:text="START INVENTORY"
+                    android:onClick="StartInventory" />
 
-                <!-- Scan Result Section -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Scan Result"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp" />
+                <Button
+                    android:id="@+id/TestButton2"
+                    style="@style/SmallPurpleButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:text="STOP INVENTORY"
+                    android:onClick="StopInventory" />
 
-                <TextView
-                    android:id="@+id/scanResult"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="@color/background_input"
-                    android:padding="12dp"
-                    android:text="Scan Result"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    android:fontFamily="monospace"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="20dp" />
-
-                <!-- Action Buttons (3 buttons in a row) -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="20dp">
-
-                    <Button
-                        android:id="@+id/TestButton"
-                        style="@style/SmallPurpleButton"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="START INVENTORY"
-                        android:onClick="StartInventory" />
-
-                    <Button
-                        android:id="@+id/TestButton2"
-                        style="@style/SmallPurpleButton"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="STOP INVENTORY"
-                        android:onClick="StopInventory" />
-
-                    <Button
-                        android:id="@+id/TestButton3"
-                        style="@style/SmallPurpleButton"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="TESTFUNCTION"
-                        android:onClick="testFunction" />
-
-                </LinearLayout>
-
-                <!-- TAG ID and RSSI Labels -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@color/tag_background"
-                    android:padding="12dp"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="8dp">
-
-                    <TextView
-                        android:id="@+id/TagID"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="TAG ID:"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/RSSI"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="2"
-                        android:text="RSSI:"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:gravity="end" />
-
-                </LinearLayout>
-
-                <!-- ScrollView Data Display (like web version) -->
-                <ScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:background="@color/card_background"
-                    android:padding="12dp">
-
-                    <TextView
-                        android:id="@+id/edittextrfid"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:textSize="12sp"
-                        android:textColor="@color/text_primary"
-                        android:lineSpacingExtra="4dp" />
-
-                </ScrollView>
-
-                <!-- Hidden RFID text (keeping for compatibility) -->
-                <TextView
-                    android:id="@+id/textrfid"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:visibility="gone" />
+                <Button
+                    android:id="@+id/TestButton3"
+                    style="@style/SmallPurpleButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:text="TESTFUNCTION"
+                    android:onClick="testFunction" />
 
             </LinearLayout>
 
-        </androidx.cardview.widget.CardView>
+            <!-- TAG ID and RSSI Labels -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/tag_background"
+                android:padding="12dp"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/TagID"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="TAG ID:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/RSSI"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:text="RSSI:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:gravity="end" />
+
+            </LinearLayout>
+
+            <!-- ScrollView Data Display (like web version) -->
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:background="@color/card_background"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/edittextrfid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_primary"
+                    android:lineSpacingExtra="4dp" />
+
+            </ScrollView>
+
+            <!-- Hidden RFID text (keeping for compatibility) -->
+            <TextView
+                android:id="@+id/textrfid"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
 
     </ScrollView>
 
