@@ -273,6 +273,13 @@ class HHSampleApp {
     this.stopInventoryBtn.disabled = true;
   }
 
+  disableButtons() {
+    this.scanBtn.disabled = true;
+    this.startInventoryBtn.disabled = true;
+    this.testFunctionBtn.disabled = true;
+    this.stopInventoryBtn.disabled = true;
+  }
+
   appendToDataOutput(text, type = 'normal') {
     const entry = document.createElement('div');
     entry.className = `tag-entry ${type}`;
