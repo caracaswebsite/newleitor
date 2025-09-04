@@ -56,7 +56,11 @@ class HHSampleApp {
   // Equivalente ao onCreate() do Android
   initializeRFIDHandler() {
     console.log("Initializing RFID Handler...");
-    
+
+    // Estado inicial
+    this.updateRFIDStatus("Inicializando SDK...");
+    this.disableButtons();
+
     // Simula a inicialização do RFIDHandler
     setTimeout(() => {
       this.simulateRFIDConnection();
