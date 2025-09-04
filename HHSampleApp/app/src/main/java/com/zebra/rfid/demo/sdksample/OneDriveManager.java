@@ -15,6 +15,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+import org.json.JSONObject;
+import android.util.Base64;
+
 /**
  * Gerenciador para comunicação com OneDrive API
  */
