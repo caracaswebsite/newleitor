@@ -200,10 +200,17 @@ public class OneDriveManager {
                     String low = filePath == null ? "" : filePath.trim().toLowerCase(Locale.ROOT);
                     boolean looksUrl = low.startsWith("http://") || low.startsWith("https://");
                     if (looksUrl && isExternalHttpUrl(filePath)) {
-                        String existing = getExternalContent(filePath);
-                        String newContent = existing + csvLine;
-                        String res = uploadExternalFile(filePath, newContent);
-                        if (res.startsWith("Erro ")) return res; else { success = true; return res; }
+                        String lowUrl = filePath.toLowerCase(Locale.ROOT);
+                        boolean appendMode = lowUrl.endsWith(".php") || lowUrl.contains("append=1");
+                        if (appendMode) {
+                            String res = uploadExternalAppend(filePath, csvLine);
+                            if (res.startsWith("Erro ")) return res; else { success = true; return res; }
+                        } else {
+                            String existing = getExternalContent(filePath);
+                            String newContent = existing + csvLine;
+                            String res = uploadExternalFile(filePath, newContent);
+                            if (res.startsWith("Erro ")) return res; else { success = true; return res; }
+                        }
                     }
                     if (looksUrl && !isSharingUrl(filePath)) {
                         return "Erro 400: URL não suportada. Use link OneDrive (1drv.ms) ou um caminho/URL HTTP do seu servidor.";
@@ -545,6 +552,30 @@ public class OneDriveManager {
             return "Erro " + code + ": " + readError(conn);
         } catch (Exception e) {
             Log.e(TAG, "Erro upload externo", e);
+            return "Erro no upload: " + e.getMessage();
+        }
+    }
+
+    private static String uploadExternalAppend(String urlStr, String line) {
+        try {
+            URL url = new URL(urlStr);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+            conn.setDoOutput(true);
+            String body = "line=" + URLEncoder.encode(line, "UTF-8");
+            try (DataOutputStream os = new DataOutputStream(conn.getOutputStream())) {
+                os.write(body.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+            }
+            int code = conn.getResponseCode();
+            Log.d(TAG, "Append externo code: " + code);
+            if (code == 200 || code == 201 || code == 204) {
+                return "RFID salvo com sucesso!";
+            }
+            return "Erro " + code + ": " + readError(conn);
+        } catch (Exception e) {
+            Log.e(TAG, "Erro append externo", e);
             return "Erro no upload: " + e.getMessage();
         }
     }
