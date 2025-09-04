@@ -136,7 +136,36 @@ public class OneDriveManager {
     }
 
     /**
-     * Salva dados RFID no arquivo OneDrive
+     * Testa conexão para URL HTTP externa (GET simples)
+     */
+    public static void testExternalConnection(String urlStr, OneDriveCallback callback) {
+        new AsyncTask<Void, Void, String>() {
+            private boolean success = false;
+            @Override
+            protected String doInBackground(Void... voids) {
+                try {
+                    URL url = new URL(urlStr);
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("GET");
+                    int code = conn.getResponseCode();
+                    if (code == 200 || code == 404) {
+                        success = true;
+                        return "✅ Acesso HTTP OK (" + code + ")";
+                    }
+                    return "❌ HTTP erro " + code + ": " + readError(conn);
+                } catch (Exception e) {
+                    return "❌ Erro HTTP: " + e.getMessage();
+                }
+            }
+            @Override
+            protected void onPostExecute(String result) {
+                if (success) callback.onSuccess(result); else callback.onError(result);
+            }
+        }.execute();
+    }
+
+    /**
+     * Salva dados RFID no OneDrive ou URL externa
      */
     public static void saveRFIDData(Context context, String chipId, OneDriveCallback callback) {
         String token = ConfigurationActivity.getOneDriveToken(context);
