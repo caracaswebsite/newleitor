@@ -30,7 +30,7 @@ import com.zebra.scannercontrol.SDKHandler;
 public class MainActivity extends AppCompatActivity implements RFIDHandler.ResponseHandlerInterface {
 
     public TextView statusTextViewRFID = null;
-    public TextView textrfid , scanResult;
+    public TextView textrfid;
     public TextView syncStatus, oneDriveStatus;
     public TextView batteryStatus;
     public Button buttonConfig;
@@ -47,7 +47,6 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         // RFID Handler
         statusTextViewRFID = (TextView) findViewById(R.id.textViewStatusrfid);
         textrfid = (TextView) findViewById(R.id.edittextrfid);
-        scanResult = (TextView) findViewById(R.id.scanResult);
 
         // OneDrive Status Elements
         syncStatus = (TextView) findViewById(R.id.syncStatus);
@@ -339,7 +338,7 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                scanResult.setText("Scan Result : "+val);
+                Toast.makeText(MainActivity.this, "Barcode: "+val, Toast.LENGTH_SHORT).show();
             }
         });
 
