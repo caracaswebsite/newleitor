@@ -9,6 +9,7 @@ import java.io.DataOutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -320,29 +321,75 @@ public class OneDriveManager {
             return "/me/drive/root:/dados_rfid.txt";
         }
 
-        // Remove barras extras do início e fim
-        String cleanPath = userPath.trim();
-        while (cleanPath.startsWith("/")) {
-            cleanPath = cleanPath.substring(1);
+        String p = userPath.trim();
+        // Remover sufixo ":/content" caso o usuário tenha colado uma URL completa
+        if (p.endsWith(":/content")) {
+            p = p.substring(0, p.length() - ":/content".length());
         }
-        while (cleanPath.endsWith("/")) {
-            cleanPath = cleanPath.substring(0, cleanPath.length() - 1);
+        // Se usuário colou a URL completa do Graph, extrair apenas a parte do caminho após v1.0
+        String apiMarker = "/v1.0";
+        int apiIdx = p.indexOf(apiMarker);
+        if (p.startsWith("http://") || p.startsWith("https://")) {
+            if (apiIdx > -1) {
+                p = p.substring(apiIdx + apiMarker.length());
+            }
+        }
+
+        // Normalizar barras
+        p = p.replace('\\', '/');
+
+        // Se já contém "/drive/root:", retirar o prefixo para extrair caminho relativo
+        int rootIdx = p.indexOf("/drive/root:");
+        if (rootIdx >= 0) {
+            p = p.substring(rootIdx + "/drive/root:".length());
+        }
+        if (p.startsWith("me/drive/root:")) {
+            p = p.substring("me/drive/root:".length());
+        }
+        if (p.startsWith("/me/drive/root:")) {
+            p = p.substring("/me/drive/root:".length());
+        }
+
+        // Remover barras extras do início e fim
+        while (p.startsWith("/")) {
+            p = p.substring(1);
+        }
+        while (p.endsWith("/")) {
+            p = p.substring(0, p.length() - 1);
         }
 
         // Se está vazio após limpeza, usar nome padrão
-        if (cleanPath.isEmpty()) {
-            cleanPath = "dados_rfid.txt";
+        if (p.isEmpty()) {
+            p = "dados_rfid.txt";
         }
 
         // Garantir que termina com .txt
-        if (!cleanPath.endsWith(".txt")) {
-            cleanPath += ".txt";
+        if (!p.toLowerCase(Locale.ROOT).endsWith(".txt")) {
+            p += ".txt";
         }
 
-        // Montar caminho correto OneDrive
-        String finalPath = "/me/drive/root:/" + cleanPath;
+        // URL-encode por segmento para suportar espaços e acentuação, preservando "/"
+        String encodedPath = encodePathSegments(p);
+        String finalPath = "/me/drive/root:/" + encodedPath;
 
-        Log.d(TAG, "Caminho original: '" + userPath + "' -> Formatado: '" + finalPath + "'");
+        Log.d(TAG, "Caminho original: '" + userPath + "' -> Normalizado: '" + finalPath + "'");
         return finalPath;
+    }
+
+    private static String encodePathSegments(String path) {
+        String[] parts = path.split("/");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length; i++) {
+            String seg = parts[i];
+            try {
+                String enc = URLEncoder.encode(seg, "UTF-8").replace("+", "%20");
+                if (i > 0) sb.append('/');
+                sb.append(enc);
+            } catch (Exception e) {
+                if (i > 0) sb.append('/');
+                sb.append(seg);
+            }
+        }
+        return sb.toString();
     }
 }
