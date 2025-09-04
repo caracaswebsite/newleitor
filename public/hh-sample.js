@@ -42,19 +42,25 @@ class HHSampleApp {
     }
 
     // Start Inventory (equivalente ao onClick="StartInventory" do Android)
-    this.startInventoryBtn.addEventListener('click', () => {
-      this.startInventory();
-    });
+    if (this.startInventoryBtn) {
+      this.startInventoryBtn.addEventListener('click', () => {
+        this.startInventory();
+      });
+    }
 
     // Stop Inventory (equivalente ao onClick="StopInventory" do Android)
-    this.stopInventoryBtn.addEventListener('click', () => {
-      this.stopInventory();
-    });
+    if (this.stopInventoryBtn) {
+      this.stopInventoryBtn.addEventListener('click', () => {
+        this.stopInventory();
+      });
+    }
 
     // Test Function (equivalente ao onClick="testFunction" do Android)
-    this.testFunctionBtn.addEventListener('click', () => {
-      this.testFunction();
-    });
+    if (this.testFunctionBtn) {
+      this.testFunctionBtn.addEventListener('click', () => {
+        this.testFunction();
+      });
+    }
   }
 
   // Inicialização da interface
@@ -126,11 +132,13 @@ class HHSampleApp {
     }
 
     this.isScanning = true;
-    this.scanBtn.classList.add('scanning', 'loading');
-    this.scanBtn.querySelector('.btn-text').textContent = 'SCANNING...';
-    this.scanBtn.disabled = true;
+    if (this.scanBtn) {
+      this.scanBtn.classList.add('scanning', 'loading');
+      this.scanBtn.querySelector('.btn-text').textContent = 'SCANNING...';
+      this.scanBtn.disabled = true;
+    }
 
-    this.scanResult.textContent = "Scanning...";
+    if (this.scanResult) this.scanResult.textContent = "Scanning...";
 
     // Simula o scan de código de barras
     setTimeout(() => {
