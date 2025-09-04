@@ -18,6 +18,14 @@
         android:id="@+id/Default"
         android:title="@string/Defaults"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/clear_counters"
+        android:title="Limpar Contadores"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/force_retry"
+        android:title="Forçar Reenvio"
+        app:showAsAction="never" />
 
 
 </menu>
