@@ -166,6 +166,39 @@
 
             </LinearLayout>
 
+            <!-- Sync Status Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Status OneDrive:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/oneDriveStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Não configurado"
+                    android:textColor="@color/error_color"
+                    android:textSize="12sp"
+                    android:fontFamily="monospace"
+                    android:background="@color/tag_background"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp" />
+
+            </LinearLayout>
+
             <!-- TAG ID and RSSI Labels -->
             <LinearLayout
                 android:layout_width="match_parent"
