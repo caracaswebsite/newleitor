@@ -31,6 +31,8 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
 
     public TextView statusTextViewRFID = null;
     public TextView textrfid , scanResult;
+    public TextView syncStatus, oneDriveStatus;
+    public Button buttonConfig;
     RFIDHandler rfidHandler;
     final static String TAG = "RFID_SAMPLE";
     public static SDKHandler sdkHandler;
