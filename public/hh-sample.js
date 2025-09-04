@@ -16,6 +16,7 @@ class HHSampleApp {
     
     this.initializeElements();
     this.setupEventListeners();
+    this.initializeUI();
     this.initializeRFIDHandler();
   }
 
