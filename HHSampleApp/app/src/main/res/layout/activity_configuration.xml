@@ -91,7 +91,7 @@
                 android:layout_height="56dp"
                 android:background="@color/background_input"
                 android:padding="12dp"
-                android:hint="/drive/items/pasta/arquivo_rfid.txt"
+                android:hint="dados_rfid.txt ou pasta/dados_rfid.txt"
                 android:textSize="14sp"
                 android:fontFamily="monospace"
                 android:inputType="text"
