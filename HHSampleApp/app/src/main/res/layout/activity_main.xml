@@ -127,41 +127,32 @@
 
                     <Button
                         android:id="@+id/TestButton"
+                        style="@style/SmallPurpleButton"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:layout_margin="4dp"
-                        android:background="@color/app_purple"
                         android:text="START INVENTORY"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
                         android:onClick="StartInventory" />
 
                     <Button
                         android:id="@+id/TestButton2"
+                        style="@style/SmallPurpleButton"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:layout_margin="4dp"
-                        android:background="@color/app_purple"
                         android:text="STOP INVENTORY"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
                         android:onClick="StopInventory" />
 
                     <Button
                         android:id="@+id/TestButton3"
+                        style="@style/SmallPurpleButton"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:layout_margin="4dp"
-                        android:background="@color/app_purple"
                         android:text="TESTFUNCTION"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
                         android:onClick="testFunction" />
 
                 </LinearLayout>
