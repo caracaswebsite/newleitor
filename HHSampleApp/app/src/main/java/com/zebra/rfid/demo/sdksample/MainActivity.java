@@ -292,7 +292,7 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
 
             // Exibir TAG ID com status e hora da leitura
             String status = OneDriveManager.isConfigured(this) ? "📤" : "❌"; // Emoji para indicar se vai tentar enviar
-            sb.append(formattedChipId + " " + status + " ,   " + currentTime + "\n");
+            sb.append(formattedChipId + " " + status + " , " + currentTime + "\n");
 
             // Usar RFIDSyncManager para gerenciar a sincronização
             syncManager.addRFIDRead(tagId);
