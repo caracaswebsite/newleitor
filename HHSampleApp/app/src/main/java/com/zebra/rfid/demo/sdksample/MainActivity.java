@@ -276,11 +276,18 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
     @Override
     public void handleTagdata(TagData[] tagData) {
         final StringBuilder sb = new StringBuilder();
+
+        // Formatar hora atual
+        java.text.SimpleDateFormat timeFormat = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
+        String currentTime = timeFormat.format(new java.util.Date());
+
         for (int index = 0; index < tagData.length; index++) {
             String tagId = tagData[index].getTagID();
-            String rssi = String.valueOf(tagData[index].getPeakRSSI());
+            String formattedChipId = OneDriveManager.formatChipId(tagId);
 
-            sb.append(tagId + " ,   " + rssi + "\n");
+            // Exibir TAG ID com status e hora da leitura
+            String status = OneDriveManager.isConfigured(this) ? "📤" : "❌"; // Emoji para indicar se vai tentar enviar
+            sb.append(formattedChipId + " " + status + " ,   " + currentTime + "\n");
 
             // Usar RFIDSyncManager para gerenciar a sincronização
             syncManager.addRFIDRead(tagId);
