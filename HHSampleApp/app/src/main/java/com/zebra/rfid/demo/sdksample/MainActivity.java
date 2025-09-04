@@ -86,6 +86,16 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         rfidHandler.setMainActivity(this); // Para callback de sincronização
         //rfidHandler.onCreate(this);
 
+        if (buttonUniqueMode != null) {
+            updateUniqueModeButton();
+            buttonUniqueMode.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RFIDSyncManager.setUniqueModeEnabled(!RFIDSyncManager.isUniqueModeEnabled());
+                    updateUniqueModeButton();
+                }
+            });
+        }
 
         //Scanner Initializations
         //Handling Runtime BT permissions for Android 12 and higher
