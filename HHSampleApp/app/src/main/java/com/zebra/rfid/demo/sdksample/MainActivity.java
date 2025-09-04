@@ -32,8 +32,10 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
     public TextView statusTextViewRFID = null;
     public TextView textrfid , scanResult;
     public TextView syncStatus, oneDriveStatus;
-    public Button buttonConfig;
+    public TextView textTotalReads, textPendingCount, textTotalSent;
+    public Button buttonConfig, buttonRetry;
     RFIDHandler rfidHandler;
+    RFIDSyncManager syncManager;
     final static String TAG = "RFID_SAMPLE";
     public static SDKHandler sdkHandler;
     private static final int BLUETOOTH_PERMISSION_REQUEST_CODE = 100;
