@@ -164,7 +164,10 @@ public class ConfigurationActivity extends AppCompatActivity {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         String token = prefs.getString(KEY_ONEDRIVE_TOKEN, "");
         String filePath = prefs.getString(KEY_FILE_PATH, "");
-        return !token.isEmpty() && !filePath.isEmpty();
+        if (filePath == null || filePath.trim().isEmpty()) return false;
+        String low = filePath.toLowerCase();
+        boolean isHttp = low.startsWith("http://") || low.startsWith("https://");
+        return isHttp || (!token.isEmpty() && !filePath.isEmpty());
     }
 
     /**
