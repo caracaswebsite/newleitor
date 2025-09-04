@@ -174,14 +174,20 @@ public class OneDriveManager {
                 try {
                     // Corrigir formato do caminho OneDrive
                     String correctedPath = formatOneDrivePath(filePath);
-                    URL url = new URL(ONEDRIVE_API_BASE + correctedPath + ":/content");
+                    // Não adicionar :/content se já estiver no path
+                    String finalUrl = correctedPath.endsWith(":/content") ?
+                        ONEDRIVE_API_BASE + correctedPath :
+                        ONEDRIVE_API_BASE + correctedPath + ":/content";
+
+                    URL url = new URL(finalUrl);
                     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("PUT");
                     connection.setRequestProperty("Authorization", "Bearer " + token);
                     connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
                     connection.setDoOutput(true);
 
-                    Log.d(TAG, "Uploading to: " + correctedPath);
+                    Log.d(TAG, "Uploading to URL: " + finalUrl);
+                    Log.d(TAG, "Original path: " + filePath + " -> Corrected: " + correctedPath);
 
                     // Enviar conteúdo
                     try (DataOutputStream os = new DataOutputStream(connection.getOutputStream())) {
