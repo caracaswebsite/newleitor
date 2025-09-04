@@ -53,6 +53,7 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         oneDriveStatus = (TextView) findViewById(R.id.oneDriveStatus);
         buttonConfig = (Button) findViewById(R.id.buttonConfig);
         batteryStatus = (TextView) findViewById(R.id.batteryStatus);
+        buttonUniqueMode = (Button) findViewById(R.id.buttonUniqueMode);
 
         // Configure button clicks
         buttonConfig.setOnClickListener(new View.OnClickListener() {
