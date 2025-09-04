@@ -171,8 +171,13 @@ public class OneDriveManager {
         String token = ConfigurationActivity.getOneDriveToken(context);
         String filePath = ConfigurationActivity.getFilePath(context);
 
-        if (token.isEmpty() || filePath.isEmpty()) {
-            callback.onError("Configurações OneDrive não definidas. Configure nas Configurações.");
+        boolean isHttp = filePath != null && (filePath.toLowerCase(Locale.ROOT).startsWith("http://") || filePath.toLowerCase(Locale.ROOT).startsWith("https://"));
+        if (filePath == null || filePath.trim().isEmpty()) {
+            callback.onError("Caminho do arquivo não definido nas Configurações.");
+            return;
+        }
+        if (!isHttp && (token == null || token.isEmpty())) {
+            callback.onError("Token OneDrive não definido para caminhos OneDrive.");
             return;
         }
 
