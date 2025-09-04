@@ -70,28 +70,6 @@
             android:elevation="4dp"
             android:layout_marginBottom="24dp">
 
-            <!-- RFID Status Section -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="RFID Status:"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
-                android:id="@+id/textViewStatusrfid"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@color/background_input"
-                android:padding="12dp"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:fontFamily="monospace"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="20dp" />
-
             <!-- Battery Status Section -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -121,6 +99,28 @@
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="4dp" />
             </LinearLayout>
+
+            <!-- RFID Status Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="RFID Status:"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/textViewStatusrfid"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp" />
 
 
             <!-- Action Buttons (3 buttons in a row) -->
