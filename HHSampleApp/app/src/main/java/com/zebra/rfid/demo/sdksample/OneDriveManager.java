@@ -1,0 +1,215 @@
+package com.zebra.rfid.demo.sdksample;
+
+import android.content.Context;
+import android.os.AsyncTask;
+import android.util.Log;
+
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Gerenciador para comunicação com OneDrive API
+ */
+public class OneDriveManager {
+
+    private static final String TAG = "OneDriveManager";
+    private static final String ONEDRIVE_API_BASE = "https://graph.microsoft.com/v1.0";
+
+    /**
+     * Interface para callbacks das operações OneDrive
+     */
+    public interface OneDriveCallback {
+        void onSuccess(String message);
+        void onError(String error);
+    }
+
+    /**
+     * Testa a conexão com OneDrive
+     */
+    public static void testConnection(Context context, String token, OneDriveCallback callback) {
+        new AsyncTask<Void, Void, String>() {
+            private boolean success = false;
+
+            @Override
+            protected String doInBackground(Void... voids) {
+                try {
+                    URL url = new URL(ONEDRIVE_API_BASE + "/me/drive");
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+                    connection.setRequestProperty("Content-Type", "application/json");
+
+                    int responseCode = connection.getResponseCode();
+                    Log.d(TAG, "Response Code: " + responseCode);
+
+                    if (responseCode == 200) {
+                        success = true;
+                        return "Conexão com OneDrive estabelecida com sucesso!";
+                    } else {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
+                        reader.close();
+                        return "Erro " + responseCode + ": " + response.toString();
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Erro ao testar conexão OneDrive", e);
+                    return "Erro de conexão: " + e.getMessage();
+                }
+            }
+
+            @Override
+            protected void onPostExecute(String result) {
+                if (success) {
+                    callback.onSuccess(result);
+                } else {
+                    callback.onError(result);
+                }
+            }
+        }.execute();
+    }
+
+    /**
+     * Salva dados RFID no arquivo OneDrive
+     */
+    public static void saveRFIDData(Context context, String chipId, OneDriveCallback callback) {
+        String token = ConfigurationActivity.getOneDriveToken(context);
+        String filePath = ConfigurationActivity.getFilePath(context);
+
+        if (token.isEmpty() || filePath.isEmpty()) {
+            callback.onError("Configurações OneDrive não definidas. Configure nas Configurações.");
+            return;
+        }
+
+        // Formatar data e hora
+        SimpleDateFormat dateFormat = new SimpleDateFormat("ddMMyyyy", Locale.getDefault());
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        Date now = new Date();
+        String date = dateFormat.format(now);
+        String time = timeFormat.format(now);
+
+        // Criar linha CSV
+        String csvLine = date + "," + time + "," + chipId + "\n";
+
+        new AsyncTask<Void, Void, String>() {
+            private boolean success = false;
+
+            @Override
+            protected String doInBackground(Void... voids) {
+                try {
+                    // Primeiro, tentar obter o conteúdo existente do arquivo
+                    String existingContent = getFileContent(token, filePath);
+                    String newContent = existingContent + csvLine;
+
+                    // Agora, fazer upload do novo conteúdo
+                    return uploadFile(token, filePath, newContent);
+                } catch (Exception e) {
+                    Log.e(TAG, "Erro ao salvar dados RFID", e);
+                    return "Erro ao salvar: " + e.getMessage();
+                }
+            }
+
+            @Override
+            protected void onPostExecute(String result) {
+                if (success) {
+                    callback.onSuccess(result);
+                } else {
+                    callback.onError(result);
+                }
+            }
+
+            private String getFileContent(String token, String filePath) {
+                try {
+                    URL url = new URL(ONEDRIVE_API_BASE + filePath + ":/content");
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+
+                    int responseCode = connection.getResponseCode();
+                    if (responseCode == 200) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                        StringBuilder content = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            content.append(line).append("\n");
+                        }
+                        reader.close();
+                        return content.toString();
+                    } else if (responseCode == 404) {
+                        // Arquivo não existe ainda, retornar string vazia
+                        return "";
+                    } else {
+                        Log.w(TAG, "Erro ao obter conteúdo do arquivo: " + responseCode);
+                        return "";
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Erro ao obter conteúdo do arquivo", e);
+                    return "";
+                }
+            }
+
+            private String uploadFile(String token, String filePath, String content) {
+                try {
+                    URL url = new URL(ONEDRIVE_API_BASE + filePath + ":/content");
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("PUT");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+                    connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+                    connection.setDoOutput(true);
+
+                    // Enviar conteúdo
+                    try (DataOutputStream os = new DataOutputStream(connection.getOutputStream())) {
+                        os.write(content.getBytes(StandardCharsets.UTF_8));
+                        os.flush();
+                    }
+
+                    int responseCode = connection.getResponseCode();
+                    Log.d(TAG, "Upload Response Code: " + responseCode);
+
+                    if (responseCode == 200 || responseCode == 201) {
+                        success = true;
+                        return "RFID " + chipId + " salvo com sucesso!";
+                    } else {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
+                        reader.close();
+                        return "Erro " + responseCode + ": " + response.toString();
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Erro ao fazer upload do arquivo", e);
+                    return "Erro no upload: " + e.getMessage();
+                }
+            }
+        }.execute();
+    }
+
+    /**
+     * Formatar chip ID removendo espaços e caracteres especiais
+     */
+    public static String formatChipId(String rawChipId) {
+        if (rawChipId == null) return "";
+        // Remove espaços, vírgulas e outros caracteres, mantém apenas números/letras
+        return rawChipId.replaceAll("[^A-Fa-f0-9]", "").trim();
+    }
+
+    /**
+     * Verificar se as configurações estão válidas
+     */
+    public static boolean isConfigured(Context context) {
+        return ConfigurationActivity.isConfigured(context);
+    }
+}
