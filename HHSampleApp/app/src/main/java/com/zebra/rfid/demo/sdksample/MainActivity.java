@@ -66,12 +66,17 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         syncManager.setSyncStatusListener(new RFIDSyncManager.SyncStatusListener() {
             @Override
             public void onCountersUpdated(int totalReads, int pendingCount, int totalSent) {
-                updateCountersDisplay(totalReads, pendingCount, totalSent);
+                // Counter display removed per user request
             }
 
             @Override
             public void onSyncStatusChanged(String status, boolean success) {
                 updateSyncStatus(status, success);
+            }
+
+            @Override
+            public void onChipStatusChanged(String chipId, boolean sent, String timestamp) {
+                updateChipStatusDisplay(chipId, sent, timestamp);
             }
         });
 
