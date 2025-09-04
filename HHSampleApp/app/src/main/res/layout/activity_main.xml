@@ -162,6 +162,15 @@
 
             </LinearLayout>
 
+            <!-- Unique Mode Toggle -->
+            <Button
+                android:id="@+id/buttonUniqueMode"
+                style="@style/SmallPurpleButton"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="MODO ÚNICO: ON"
+                android:layout_marginBottom="16dp" />
+
             <!-- Sync Status Section -->
             <LinearLayout
                 android:layout_width="match_parent"
