@@ -142,6 +142,51 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         super.onPostResume();
         String result = rfidHandler.onResume();
         statusTextViewRFID.setText(result);
+        updateOneDriveStatus(); // Atualizar status OneDrive
+    }
+
+    /**
+     * Abre a tela de configuração OneDrive
+     */
+    private void openConfiguration() {
+        Intent intent = new Intent(this, ConfigurationActivity.class);
+        startActivity(intent);
+    }
+
+    /**
+     * Atualiza o status da sincronização OneDrive
+     */
+    public void updateOneDriveStatus() {
+        if (OneDriveManager.isConfigured(this)) {
+            oneDriveStatus.setText("Configurado");
+            oneDriveStatus.setTextColor(getResources().getColor(R.color.success_color));
+            syncStatus.setText("Online");
+            syncStatus.setBackground(getResources().getDrawable(R.drawable.purple_button_background));
+        } else {
+            oneDriveStatus.setText("Não configurado");
+            oneDriveStatus.setTextColor(getResources().getColor(R.color.error_color));
+            syncStatus.setText("Offline");
+            syncStatus.setBackgroundColor(getResources().getColor(R.color.error_color));
+        }
+    }
+
+    /**
+     * Callback para atualizar status de sincronização
+     */
+    public void updateSyncStatus(String status, boolean success) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (success) {
+                    syncStatus.setText("Sincronizado");
+                    syncStatus.setBackground(getResources().getDrawable(R.drawable.purple_button_background));
+                } else {
+                    syncStatus.setText("Erro Sync");
+                    syncStatus.setBackgroundColor(getResources().getColor(R.color.error_color));
+                }
+                Toast.makeText(MainActivity.this, status, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
