@@ -260,7 +260,7 @@ public class OneDriveManager {
                     int responseCode = connection.getResponseCode();
                     Log.d(TAG, "Upload Response Code: " + responseCode);
 
-                    if (responseCode == 200 || responseCode == 201) {
+                    if (responseCode == 200 || responseCode == 201 || responseCode == 204) {
                         success = true;
                         return "RFID " + chipId + " salvo com sucesso!";
                     } else {
@@ -311,7 +311,7 @@ public class OneDriveManager {
                     int responseCode = connection.getResponseCode();
                     Log.d(TAG, "Upload by item Response Code: " + responseCode);
 
-                    if (responseCode == 200 || responseCode == 201) {
+                    if (responseCode == 200 || responseCode == 201 || responseCode == 204) {
                         success = true;
                         return "RFID " + chipId + " salvo com sucesso!";
                     } else {
