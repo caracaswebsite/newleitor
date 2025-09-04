@@ -132,13 +132,15 @@ public class OneDriveManager {
                 try {
                     // Corrigir formato do caminho OneDrive
                     String correctedPath = formatOneDrivePath(filePath);
-                    URL url = new URL(ONEDRIVE_API_BASE + correctedPath + ":/content");
+                    String finalUrl = ONEDRIVE_API_BASE + correctedPath + ":/content";
+
+                    URL url = new URL(finalUrl);
                     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
                     connection.setRequestProperty("Authorization", "Bearer " + token);
 
                     int responseCode = connection.getResponseCode();
-                    Log.d(TAG, "Get file response: " + responseCode + " para " + correctedPath);
+                    Log.d(TAG, "Get file response: " + responseCode + " for URL: " + finalUrl);
 
                     if (responseCode == 200) {
                         BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
