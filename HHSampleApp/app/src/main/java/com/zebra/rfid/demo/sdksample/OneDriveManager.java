@@ -230,4 +230,37 @@ public class OneDriveManager {
     public static boolean isConfigured(Context context) {
         return ConfigurationActivity.isConfigured(context);
     }
+
+    /**
+     * Formata o caminho do arquivo para o formato correto da API OneDrive
+     */
+    private static String formatOneDrivePath(String userPath) {
+        if (userPath == null || userPath.trim().isEmpty()) {
+            return "/me/drive/root:/dados_rfid.txt";
+        }
+
+        // Remove barras extras do início
+        String cleanPath = userPath.trim();
+        while (cleanPath.startsWith("/")) {
+            cleanPath = cleanPath.substring(1);
+        }
+
+        // Se não começa com me/drive, adiciona o prefixo correto
+        if (!cleanPath.startsWith("me/drive")) {
+            if (cleanPath.isEmpty()) {
+                cleanPath = "dados_rfid.txt";
+            }
+            cleanPath = "/me/drive/root:/" + cleanPath;
+        } else {
+            cleanPath = "/" + cleanPath;
+        }
+
+        // Garantir que termina com .txt
+        if (!cleanPath.endsWith(".txt")) {
+            cleanPath += ".txt";
+        }
+
+        Log.d(TAG, "Caminho formatado: " + cleanPath);
+        return cleanPath;
+    }
 }
