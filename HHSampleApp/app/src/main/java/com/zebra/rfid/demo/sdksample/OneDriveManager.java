@@ -224,12 +224,18 @@ public class OneDriveManager {
                         boolean appendMode = lowUrl.endsWith(".php") || lowUrl.contains("append=1");
                         if (appendMode) {
                             String res = uploadExternalAppend(filePath, csvLine);
-                            if (res.startsWith("Erro ")) return res; else { success = true; return res; }
+                            if (res.startsWith("Erro ")) return res;
+                            boolean verified = verifyExternalAppend(filePath, csvLine);
+                            success = verified;
+                            return verified ? res : "Erro HTTP: verificação falhou (linha não encontrada)";
                         } else {
                             String existing = getExternalContent(filePath);
                             String newContent = existing + csvLine;
                             String res = uploadExternalFile(filePath, newContent);
-                            if (res.startsWith("Erro ")) return res; else { success = true; return res; }
+                            if (res.startsWith("Erro ")) return res;
+                            boolean verified = verifyExternalAppend(filePath, csvLine);
+                            success = verified;
+                            return verified ? res : "Erro HTTP: verificação falhou (linha não encontrada)";
                         }
                     }
                     if (looksUrl && !isSharingUrl(filePath)) {
