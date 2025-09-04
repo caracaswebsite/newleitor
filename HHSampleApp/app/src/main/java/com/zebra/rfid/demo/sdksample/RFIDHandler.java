@@ -49,6 +49,7 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
     private Readers readers;
     private ArrayList<ReaderDevice> availableRFIDReaderList;
     private ReaderDevice readerDevice;
+    private MainActivity mainActivity; // Referência para callbacks
     private RFIDReader reader;
     TextView textView;
     private EventHandler eventHandler;
