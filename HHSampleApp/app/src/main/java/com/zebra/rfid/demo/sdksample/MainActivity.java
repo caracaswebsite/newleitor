@@ -230,23 +230,30 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
     }
 
     /**
-     * Atualiza os contadores na interface
+     * Atualiza o status visual de um chip específico na lista
      */
-    private void updateCountersDisplay(int totalReads, int pendingCount, int totalSent) {
+    private void updateChipStatusDisplay(String chipId, boolean sent, String timestamp) {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                textTotalReads.setText(String.valueOf(totalReads));
-                textPendingCount.setText(String.valueOf(pendingCount));
-                textTotalSent.setText(String.valueOf(totalSent));
+                String currentText = textrfid.getText().toString();
+                String statusIcon = sent ? "✅" : "⏳";
 
-                // Mostrar/ocultar botão de retry baseado em pendentes
-                if (pendingCount > 0) {
-                    buttonRetry.setVisibility(View.VISIBLE);
-                    buttonRetry.setText("🔄 REENVIAR " + pendingCount + " PENDENTES");
-                } else {
-                    buttonRetry.setVisibility(View.GONE);
+                // Encontrar e atualizar a linha do chip específico
+                String[] lines = currentText.split("\n");
+                StringBuilder updatedText = new StringBuilder();
+
+                for (String line : lines) {
+                    if (line.contains(chipId)) {
+                        // Substituir o emoji de status na linha
+                        String updatedLine = line.replaceAll("[📤❌⏳✅]", statusIcon);
+                        updatedText.append(updatedLine).append("\n");
+                    } else {
+                        updatedText.append(line).append("\n");
+                    }
                 }
+
+                textrfid.setText(updatedText.toString());
             }
         });
     }
