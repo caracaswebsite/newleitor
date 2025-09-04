@@ -46,7 +46,22 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         statusTextViewRFID = (TextView) findViewById(R.id.textViewStatusrfid);
         textrfid = (TextView) findViewById(R.id.edittextrfid);
         scanResult = (TextView) findViewById(R.id.scanResult);
+
+        // OneDrive Status Elements
+        syncStatus = (TextView) findViewById(R.id.syncStatus);
+        oneDriveStatus = (TextView) findViewById(R.id.oneDriveStatus);
+        buttonConfig = (Button) findViewById(R.id.buttonConfig);
+
+        // Configure button click
+        buttonConfig.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openConfiguration();
+            }
+        });
+
         rfidHandler = new RFIDHandler();
+        rfidHandler.setMainActivity(this); // Para callback de sincronização
         //rfidHandler.onCreate(this);
 
 
