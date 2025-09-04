@@ -29,6 +29,11 @@ public class RFIDSyncManager {
     private Handler retryHandler;
     private boolean isRetrying = false;
 
+    // Modo leitura única (evita duplicados em janela de tempo)
+    private static boolean uniqueModeEnabled = true;
+    private static long uniqueWindowMs = 3000; // 3s
+    private java.util.HashMap<String, Long> lastSeen = new java.util.HashMap<>();
+
     // Chaves já enviadas (para evitar reenvio do mesmo evento)
     private java.util.LinkedHashSet<String> sentKeys = new java.util.LinkedHashSet<>();
     private static final int MAX_SENT_KEYS = 500;
@@ -87,6 +92,10 @@ public class RFIDSyncManager {
      * Adiciona um novo RFID lido
      */
     public void addRFIDRead(String chipId) {
+        if (!allowRead(chipId)) {
+            Log.d(TAG, "Ignorado por modo único: " + chipId);
+            return;
+        }
         totalReads++;
         saveCounters();
         
@@ -376,5 +385,23 @@ public class RFIDSyncManager {
         }
         pendingQueue.clear();
         pendingQueue.addAll(tmp);
+    }
+
+    // Unique mode API
+    public static void setUniqueModeEnabled(boolean enabled) { uniqueModeEnabled = enabled; }
+    public static boolean isUniqueModeEnabled() { return uniqueModeEnabled; }
+    public static void setUniqueWindowMs(long ms) { uniqueWindowMs = ms; }
+
+    public synchronized boolean allowRead(String chipId) {
+        long now = System.currentTimeMillis();
+        String key = OneDriveManager.formatChipId(chipId);
+        if (uniqueModeEnabled) {
+            Long last = lastSeen.get(key);
+            if (last != null && (now - last) < uniqueWindowMs) {
+                return false;
+            }
+        }
+        lastSeen.put(key, now);
+        return true;
     }
 }
