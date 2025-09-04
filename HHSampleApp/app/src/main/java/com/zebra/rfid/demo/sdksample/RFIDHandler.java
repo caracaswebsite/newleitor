@@ -75,6 +75,13 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
         InitSDK();
     }
 
+    /**
+     * Define a referência da MainActivity para callbacks
+     */
+    public void setMainActivity(MainActivity activity) {
+        this.mainActivity = activity;
+    }
+
     @Override
     public void dcssdkEventScannerAppeared(DCSScannerInfo dcsScannerInfo) {
 
