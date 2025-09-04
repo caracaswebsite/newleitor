@@ -32,6 +32,7 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
     public TextView statusTextViewRFID = null;
     public TextView textrfid , scanResult;
     public TextView syncStatus, oneDriveStatus;
+    public TextView batteryStatus;
     public Button buttonConfig;
     RFIDHandler rfidHandler;
     RFIDSyncManager syncManager;
@@ -52,6 +53,7 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         syncStatus = (TextView) findViewById(R.id.syncStatus);
         oneDriveStatus = (TextView) findViewById(R.id.oneDriveStatus);
         buttonConfig = (Button) findViewById(R.id.buttonConfig);
+        batteryStatus = (TextView) findViewById(R.id.batteryStatus);
 
         // Configure button clicks
         buttonConfig.setOnClickListener(new View.OnClickListener() {
@@ -101,6 +103,19 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
             rfidHandler.onCreate(this);
         }
 
+    }
+
+    public void updateBatteryLevel(final int level) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (batteryStatus != null) {
+                    batteryStatus.setText(level + "%");
+                    int color = getResources().getColor(level <= 20 ? R.color.error_color : R.color.text_primary);
+                    batteryStatus.setTextColor(color);
+                }
+            }
+        });
     }
 
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
