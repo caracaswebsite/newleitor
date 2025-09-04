@@ -40,6 +40,7 @@ public class OneDriveManager {
             @Override
             protected String doInBackground(Void... voids) {
                 try {
+                    // Primeiro testa acesso básico
                     URL url = new URL(ONEDRIVE_API_BASE + "/me/drive");
                     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
@@ -47,11 +48,11 @@ public class OneDriveManager {
                     connection.setRequestProperty("Content-Type", "application/json");
 
                     int responseCode = connection.getResponseCode();
-                    Log.d(TAG, "Response Code: " + responseCode);
+                    Log.d(TAG, "Drive access response: " + responseCode);
 
                     if (responseCode == 200) {
-                        success = true;
-                        return "Conexão com OneDrive estabelecida com sucesso!";
+                        // Agora testa permissão para criar/modificar arquivos
+                        return testFilePermissions(token);
                     } else {
                         BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
                         StringBuilder response = new StringBuilder();
@@ -60,11 +61,62 @@ public class OneDriveManager {
                             response.append(line);
                         }
                         reader.close();
-                        return "Erro " + responseCode + ": " + response.toString();
+
+                        String errorMsg;
+                        switch (responseCode) {
+                            case 401:
+                                errorMsg = "Token inválido ou expirado. Gere um novo token.";
+                                break;
+                            case 403:
+                                errorMsg = "Token sem permissões necessárias. Use escopo Files.ReadWrite.";
+                                break;
+                            default:
+                                errorMsg = "Erro " + responseCode + ": " + response.toString();
+                        }
+                        return errorMsg;
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "Erro ao testar conexão OneDrive", e);
                     return "Erro de conexão: " + e.getMessage();
+                }
+            }
+
+            private String testFilePermissions(String token) {
+                try {
+                    // Testa criação de arquivo temporário
+                    String testPath = "/me/drive/root:/test_rfid_connection.txt";
+                    URL url = new URL(ONEDRIVE_API_BASE + testPath + ":/content");
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("PUT");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+                    connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+                    connection.setDoOutput(true);
+
+                    // Enviar conteúdo de teste
+                    String testContent = "Teste de conexão RFID - " + new Date().toString();
+                    try (DataOutputStream os = new DataOutputStream(connection.getOutputStream())) {
+                        os.write(testContent.getBytes(StandardCharsets.UTF_8));
+                        os.flush();
+                    }
+
+                    int responseCode = connection.getResponseCode();
+                    Log.d(TAG, "File write test response: " + responseCode);
+
+                    if (responseCode == 200 || responseCode == 201) {
+                        success = true;
+                        return "✅ Conexão OneDrive OK! Token válido com permissões de escrita.";
+                    } else {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
+                        reader.close();
+                        return "❌ Token sem permissão de escrita. Código: " + responseCode + " - " + response.toString();
+                    }
+                } catch (Exception e) {
+                    return "❌ Erro ao testar escrita: " + e.getMessage();
                 }
             }
 
