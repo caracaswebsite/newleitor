@@ -349,6 +349,13 @@ public class OneDriveManager {
         if (p.startsWith("/me/drive/root:")) {
             p = p.substring("/me/drive/root:".length());
         }
+        // Corrigir paths incorretos começando com "drive/items"
+        if (p.startsWith("drive/items/")) {
+            p = p.substring("drive/items/".length());
+        }
+        if (p.startsWith("/drive/items/")) {
+            p = p.substring("/drive/items/".length());
+        }
 
         // Remover barras extras do início e fim
         while (p.startsWith("/")) {
