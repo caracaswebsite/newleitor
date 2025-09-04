@@ -194,8 +194,14 @@ public class OneDriveManager {
                 try {
                     String low = filePath == null ? "" : filePath.trim().toLowerCase(Locale.ROOT);
                     boolean looksUrl = low.startsWith("http://") || low.startsWith("https://");
+                    if (looksUrl && isExternalHttpUrl(filePath)) {
+                        String existing = getExternalContent(filePath);
+                        String newContent = existing + csvLine;
+                        String res = uploadExternalFile(filePath, newContent);
+                        if (res.startsWith("Erro ")) return res; else { success = true; return res; }
+                    }
                     if (looksUrl && !isSharingUrl(filePath)) {
-                        return "Erro 400: O caminho informado é um link que não é do OneDrive. Use um link 1drv.ms/OneDrive com permissão de edição ou informe apenas o caminho como 'pasta/arquivo.txt'.";
+                        return "Erro 400: URL não suportada. Use link OneDrive (1drv.ms) ou um caminho/URL HTTP do seu servidor.";
                     }
                     if (isSharingUrl(filePath)) {
                         DriveItemRef ref = resolveSharedDriveItem(token, filePath);
