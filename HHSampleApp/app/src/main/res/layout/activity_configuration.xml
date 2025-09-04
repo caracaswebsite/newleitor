@@ -142,9 +142,9 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="💡 Como obter o token OneDrive:\n1. Acesse: https://graph.microsoft.com/\n2. Faça login com sua conta Microsoft\n3. Vá em 'Access Token' e copie o token\n4. Cole no campo acima"
+                android:text="💡 Como obter o token OneDrive correto:\n\n1. Acesse: https://developer.microsoft.com/en-us/graph/graph-explorer\n2. Clique em 'Sign in to Graph Explorer'\n3. Faça login com sua conta Microsoft\n4. IMPORTANTE: Aceite as permissões 'Files.ReadWrite'\n5. Copie o 'Access Token' gerado\n6. Cole no campo acima\n\n⚠️ O token expira em 1 hora. Se der erro 401, gere um novo."
                 android:textColor="@color/text_secondary"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:background="@color/background_input"
                 android:padding="12dp"
                 android:layout_marginTop="20dp"
