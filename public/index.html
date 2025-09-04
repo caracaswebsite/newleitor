@@ -20,6 +20,12 @@
       <section class="card rfid-card">
         <div class="rfid-container">
           
+          <!-- Battery Status (equivalente à exibição de bateria do Android) -->
+          <div class="battery-section">
+            <span class="status-label">Bateria do Leitor:</span>
+            <span class="status-value" id="battery-status">--%</span>
+          </div>
+
           <!-- RFID Status (equivalente ao TextView do Android) -->
           <div class="status-section">
             <div class="status-row">
@@ -28,12 +34,6 @@
             <div class="status-value" id="rfid-status">
               <!-- Status será preenchido via JavaScript -->
             </div>
-          </div>
-
-          <!-- Battery Status (equivalente à exibição de bateria do Android) -->
-          <div class="battery-section">
-            <span class="status-label">Bateria do Leitor:</span>
-            <span class="status-value" id="battery-status">--%</span>
           </div>
 
           <!-- Action Buttons (3 botões igual ao Android) -->
