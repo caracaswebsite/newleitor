@@ -102,13 +102,38 @@ public class ConfigurationActivity extends AppCompatActivity {
      */
     private void testOneDriveConnection() {
         String token = editTextOneDriveToken.getText().toString().trim();
-        
+        String filePath = editTextFilePath.getText().toString().trim();
+
+        if (filePath.toLowerCase().startsWith("http://") || filePath.toLowerCase().startsWith("https://")) {
+            OneDriveManager.testExternalConnection(filePath, new OneDriveManager.OneDriveCallback() {
+                @Override
+                public void onSuccess(String message) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(ConfigurationActivity.this, "Acesso HTTP OK", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+
+                @Override
+                public void onError(String error) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(ConfigurationActivity.this, "Erro HTTP: " + error, Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            });
+            return;
+        }
+
         if (token.isEmpty()) {
             Toast.makeText(this, "Por favor, insira o token do OneDrive", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Testar conexão (implementar depois)
         OneDriveManager.testConnection(this, token, new OneDriveManager.OneDriveCallback() {
             @Override
             public void onSuccess(String message) {
