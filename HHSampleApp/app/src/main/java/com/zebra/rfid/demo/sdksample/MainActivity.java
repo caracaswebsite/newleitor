@@ -173,6 +173,13 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         String result = rfidHandler.onResume();
         statusTextViewRFID.setText(result);
         updateOneDriveStatus(); // Atualizar status OneDrive
+
+        // Atualizar contadores na volta
+        if (syncManager != null) {
+            updateCountersDisplay(syncManager.getTotalReads(),
+                                syncManager.getPendingCount(),
+                                syncManager.getTotalSent());
+        }
     }
 
     /**
