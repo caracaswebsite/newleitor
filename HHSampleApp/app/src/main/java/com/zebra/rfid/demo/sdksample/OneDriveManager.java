@@ -163,12 +163,19 @@ public class OneDriveManager {
             @Override
             protected String doInBackground(Void... voids) {
                 try {
-                    // Primeiro, tentar obter o conteúdo existente do arquivo
-                    String existingContent = getFileContent(token, filePath);
-                    String newContent = existingContent + csvLine;
-
-                    // Agora, fazer upload do novo conteúdo
-                    return uploadFile(token, filePath, newContent);
+                    if (isSharingUrl(filePath)) {
+                        DriveItemRef ref = resolveSharedDriveItem(token, filePath);
+                        if (ref == null) {
+                            return "Erro 400: Link de compartilhamento inválido. Use um link válido ou informe apenas o caminho (ex: pasta/dados_rfid.txt).";
+                        }
+                        String existingContent = getFileContentByItem(token, ref);
+                        String newContent = existingContent + csvLine;
+                        return uploadFileByItem(token, ref, newContent);
+                    } else {
+                        String existingContent = getFileContent(token, filePath);
+                        String newContent = existingContent + csvLine;
+                        return uploadFile(token, filePath, newContent);
+                    }
                 } catch (Exception e) {
                     Log.e(TAG, "Erro ao salvar dados RFID", e);
                     return "Erro ao salvar: " + e.getMessage();
@@ -230,9 +237,7 @@ public class OneDriveManager {
 
             private String uploadFile(String token, String filePath, String content) {
                 try {
-                    // Corrigir formato do caminho OneDrive
                     String correctedPath = formatOneDrivePath(filePath);
-                    // Não adicionar :/content se já estiver no path
                     String finalUrl = correctedPath.endsWith(":/content") ?
                         ONEDRIVE_API_BASE + correctedPath :
                         ONEDRIVE_API_BASE + correctedPath + ":/content";
@@ -247,7 +252,6 @@ public class OneDriveManager {
                     Log.d(TAG, "Uploading to URL: " + finalUrl);
                     Log.d(TAG, "Original path: " + filePath + " -> Corrected: " + correctedPath);
 
-                    // Enviar conteúdo
                     try (DataOutputStream os = new DataOutputStream(connection.getOutputStream())) {
                         os.write(content.getBytes(StandardCharsets.UTF_8));
                         os.flush();
@@ -260,21 +264,11 @@ public class OneDriveManager {
                         success = true;
                         return "RFID " + chipId + " salvo com sucesso!";
                     } else {
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
-                        StringBuilder response = new StringBuilder();
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            response.append(line);
-                        }
-                        reader.close();
-
-                        String errorDetails = response.toString();
+                        String errorDetails = readError(connection);
                         String errorMsg;
-
-                        // Mensagens específicas para códigos de erro comuns
                         switch (responseCode) {
                             case 400:
-                                errorMsg = "Erro 400: Requisição inválida. Verifique o caminho do arquivo.";
+                                errorMsg = "Erro 400: Requisição inválida. Caminho incorreto ou caracteres inválidos.";
                                 break;
                             case 401:
                                 errorMsg = "Erro 401: Token expirado ou inválido. Atualize o token OneDrive.";
@@ -288,13 +282,78 @@ public class OneDriveManager {
                             default:
                                 errorMsg = "Erro " + responseCode + ": " + errorDetails;
                         }
-
                         Log.e(TAG, "Upload error - Code: " + responseCode + ", Details: " + errorDetails);
                         return errorMsg;
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "Erro ao fazer upload do arquivo", e);
                     return "Erro no upload: " + e.getMessage();
+                }
+            }
+
+            private String uploadFileByItem(String token, DriveItemRef ref, String content) {
+                try {
+                    String finalUrl = ONEDRIVE_API_BASE + "/drives/" + ref.driveId + "/items/" + ref.itemId + "/content";
+                    URL url = new URL(finalUrl);
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("PUT");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+                    connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+                    connection.setDoOutput(true);
+
+                    Log.d(TAG, "Uploading to item URL: " + finalUrl);
+
+                    try (DataOutputStream os = new DataOutputStream(connection.getOutputStream())) {
+                        os.write(content.getBytes(StandardCharsets.UTF_8));
+                        os.flush();
+                    }
+
+                    int responseCode = connection.getResponseCode();
+                    Log.d(TAG, "Upload by item Response Code: " + responseCode);
+
+                    if (responseCode == 200 || responseCode == 201) {
+                        success = true;
+                        return "RFID " + chipId + " salvo com sucesso!";
+                    } else {
+                        String errorDetails = readError(connection);
+                        Log.e(TAG, "Upload by item error - Code: " + responseCode + ", Details: " + errorDetails);
+                        return "Erro " + responseCode + ": " + errorDetails;
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Erro ao fazer upload por itemId", e);
+                    return "Erro no upload: " + e.getMessage();
+                }
+            }
+
+            private String getFileContentByItem(String token, DriveItemRef ref) {
+                try {
+                    String finalUrl = ONEDRIVE_API_BASE + "/drives/" + ref.driveId + "/items/" + ref.itemId + "/content";
+                    URL url = new URL(finalUrl);
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+
+                    int responseCode = connection.getResponseCode();
+                    Log.d(TAG, "Get content by item response: " + responseCode);
+
+                    if (responseCode == 200) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                        StringBuilder content = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            content.append(line).append("\n");
+                        }
+                        reader.close();
+                        return content.toString();
+                    } else if (responseCode == 404) {
+                        return "";
+                    } else {
+                        Log.w(TAG, "Erro ao obter conteúdo por item: " + responseCode + " - " + readError(connection));
+                        return "";
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Erro ao obter conteúdo por itemId", e);
+                    return "";
                 }
             }
         }.execute();
@@ -319,6 +378,69 @@ public class OneDriveManager {
     /**
      * Formata o caminho do arquivo para o formato correto da API OneDrive
      */
+    private static class DriveItemRef {
+        String driveId;
+        String itemId;
+        String name;
+    }
+
+    private static boolean isSharingUrl(String p) {
+        if (p == null) return false;
+        String s = p.trim().toLowerCase(Locale.ROOT);
+        return s.startsWith("http://") || s.startsWith("https://");
+    }
+
+    private static DriveItemRef resolveSharedDriveItem(String token, String sharingUrl) {
+        try {
+            String base64 = Base64.encodeToString(sharingUrl.getBytes(StandardCharsets.UTF_8), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+            String shareId = "u!" + base64;
+            String finalUrl = ONEDRIVE_API_BASE + "/shares/" + shareId + "/driveItem";
+            URL url = new URL(finalUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Content-Type", "application/json");
+
+            int responseCode = connection.getResponseCode();
+            if (responseCode == 200) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line);
+                reader.close();
+                JSONObject json = new JSONObject(sb.toString());
+                JSONObject parent = json.getJSONObject("parentReference");
+                DriveItemRef ref = new DriveItemRef();
+                ref.driveId = parent.getString("driveId");
+                ref.itemId = json.getString("id");
+                ref.name = json.optString("name", "");
+                Log.d(TAG, "Shared link resolved: drive=" + ref.driveId + " item=" + ref.itemId + " name=" + ref.name);
+                return ref;
+            } else {
+                Log.e(TAG, "Erro ao resolver link compartilhado: " + responseCode + " - " + readError(connection));
+                return null;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Exceção ao resolver link compartilhado", e);
+            return null;
+        }
+    }
+
+    private static String readError(HttpURLConnection connection) {
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+            StringBuilder response = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+            reader.close();
+            return response.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static String formatOneDrivePath(String userPath) {
         if (userPath == null || userPath.trim().isEmpty()) {
             return "/me/drive/root:/dados_rfid.txt";
