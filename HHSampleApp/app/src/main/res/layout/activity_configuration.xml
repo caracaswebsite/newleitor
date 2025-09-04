@@ -21,7 +21,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Configurações OneDrive"
+            android:text="Configurações"
             android:textColor="@color/white"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -47,65 +47,37 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Configure as credenciais do OneDrive para sincronização automática dos dados RFID"
+                android:text="Configure o SFTP para sincronização automática dos dados RFID"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
                 android:layout_marginBottom="24dp"
                 android:gravity="center" />
 
-            <!-- OneDrive Token Section -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Token de Acesso OneDrive:"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <EditText
-                android:id="@+id/editTextOneDriveToken"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:background="@color/background_input"
-                android:padding="12dp"
-                android:hint="Cole aqui seu token do OneDrive"
-                android:textSize="14sp"
-                android:fontFamily="monospace"
-                android:inputType="textPassword"
-                android:layout_marginBottom="20dp" />
-
-            <!-- File Path Section -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Caminho do Arquivo (.txt):"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <EditText
-                android:id="@+id/editTextFilePath"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:background="@color/background_input"
-                android:padding="12dp"
-                android:hint="dados_rfid.txt ou pasta/dados_rfid.txt"
-                android:textSize="14sp"
-                android:fontFamily="monospace"
-                android:inputType="text"
-                android:layout_marginBottom="20dp" />
+            <!-- Removed OneDrive fields -->
 
             <!-- SFTP Section -->
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="SFTP (opcional): preencha para gravar via SFTP"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="SFTP"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+                <Button
+                    android:id="@+id/buttonEditSftp"
+                    style="@style/SmallPurpleButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="EDITAR"
+                    android:textSize="10sp"/>
+            </LinearLayout>
 
             <EditText
                 android:id="@+id/editTextSftpHost"
@@ -154,13 +126,23 @@
                 android:inputType="textPassword"
                 android:layout_marginVertical="8dp" />
 
+            <TextView
+                android:id="@+id/textBasePath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:text="Caminho base: /home/u219379728/domains/flowlive.com.br/public_html/Repositorio_RFID"
+                android:layout_marginBottom="8dp" />
+
             <EditText
-                android:id="@+id/editTextSftpRemotePath"
+                android:id="@+id/editTextSftpFileName"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:background="@color/background_input"
                 android:padding="12dp"
-                android:hint="Caminho remoto (ex.: public_html/Repositorio_RFID/indomit_bombinhas.txt)"
+                android:hint="Nome do arquivo (ex.: indomit_bombinhas.txt)"
                 android:inputType="text"
                 android:layout_marginBottom="16dp" />
 
@@ -205,17 +187,6 @@
 
             </LinearLayout>
 
-            <!-- Help Section -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="💡 Como obter o token OneDrive correto:\n\n1. Acesse: https://developer.microsoft.com/en-us/graph/graph-explorer\n2. Clique em 'Sign in to Graph Explorer'\n3. Faça login com sua conta Microsoft\n4. IMPORTANTE: Aceite as permissões 'Files.ReadWrite'\n5. Copie o 'Access Token' gerado\n6. Cole no campo acima\n\n⚠️ O token expira em 1 hora. Se der erro 401, gere um novo."
-                android:textColor="@color/text_secondary"
-                android:textSize="10sp"
-                android:background="@color/background_input"
-                android:padding="12dp"
-                android:layout_marginTop="20dp"
-                android:lineSpacingExtra="2dp" />
 
         </LinearLayout>
 
