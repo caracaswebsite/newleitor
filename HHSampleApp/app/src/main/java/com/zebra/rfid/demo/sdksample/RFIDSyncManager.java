@@ -238,6 +238,15 @@ public class RFIDSyncManager {
             statusListener.onSyncStatusChanged(status, success);
         }
     }
+
+    /**
+     * Notifica mudança de status de chip individual
+     */
+    private void notifyChipStatus(String chipId, boolean sent, String timestamp) {
+        if (statusListener != null) {
+            statusListener.onChipStatusChanged(chipId, sent, timestamp);
+        }
+    }
     
     /**
      * Carrega contadores do SharedPreferences
