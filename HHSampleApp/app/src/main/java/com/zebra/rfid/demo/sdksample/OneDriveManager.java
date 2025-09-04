@@ -209,7 +209,12 @@ public class OneDriveManager {
                 try {
                     if (usingSftp) {
                         String res = sftpAppendLine(sHost, sPort, sUser, sPass, sRemote, csvLine);
-                        success = res.startsWith("RFID salvo");
+                        if (res.startsWith("RFID salvo")) {
+                            boolean verified = sftpVerifyContains(sHost, sPort, sUser, sPass, sRemote, csvLine);
+                            success = verified;
+                            return verified ? res : "Erro SFTP: verificação falhou (linha não encontrada)";
+                        }
+                        success = false;
                         return res;
                     }
                     String low = filePath == null ? "" : filePath.trim().toLowerCase(Locale.ROOT);
