@@ -53,25 +53,11 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         oneDriveStatus = (TextView) findViewById(R.id.oneDriveStatus);
         buttonConfig = (Button) findViewById(R.id.buttonConfig);
 
-        // Counter Elements
-        textTotalReads = (TextView) findViewById(R.id.textTotalReads);
-        textPendingCount = (TextView) findViewById(R.id.textPendingCount);
-        textTotalSent = (TextView) findViewById(R.id.textTotalSent);
-        buttonRetry = (Button) findViewById(R.id.buttonRetry);
-
         // Configure button clicks
         buttonConfig.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 openConfiguration();
-            }
-        });
-
-        buttonRetry.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                syncManager.forceRetryAll();
-                Toast.makeText(MainActivity.this, "Reenviando pendentes...", Toast.LENGTH_SHORT).show();
             }
         });
 
