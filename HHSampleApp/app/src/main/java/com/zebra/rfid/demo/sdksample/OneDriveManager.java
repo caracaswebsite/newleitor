@@ -18,6 +18,10 @@ import java.util.Locale;
 import org.json.JSONObject;
 import android.util.Base64;
 
+import com.jcraft.jsch.ChannelSftp;
+import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.Session;
+
 /**
  * Gerenciador para comunicação com OneDrive API
  */
