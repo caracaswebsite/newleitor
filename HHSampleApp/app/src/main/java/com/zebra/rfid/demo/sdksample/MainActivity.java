@@ -313,6 +313,7 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
 
         for (int index = 0; index < tagData.length; index++) {
             String tagId = tagData[index].getTagID();
+            if (!syncManager.allowRead(tagId)) continue;
             String formattedChipId = OneDriveManager.formatChipId(tagId);
 
             // Exibir TAG ID com status e hora da leitura
