@@ -386,8 +386,16 @@ public class OneDriveManager {
 
     private static boolean isSharingUrl(String p) {
         if (p == null) return false;
-        String s = p.trim().toLowerCase(Locale.ROOT);
-        return s.startsWith("http://") || s.startsWith("https://");
+        String s = p.trim();
+        String low = s.toLowerCase(Locale.ROOT);
+        if (!(low.startsWith("http://") || low.startsWith("https://"))) return false;
+        try {
+            java.net.URI uri = new java.net.URI(s);
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+            return host.endsWith("1drv.ms") || host.contains("onedrive.live.com") || host.contains("sharepoint.com");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static DriveItemRef resolveSharedDriveItem(String token, String sharingUrl) {
