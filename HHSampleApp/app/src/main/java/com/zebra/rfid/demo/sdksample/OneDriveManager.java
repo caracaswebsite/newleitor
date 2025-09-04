@@ -211,8 +211,29 @@ public class OneDriveManager {
                             response.append(line);
                         }
                         reader.close();
-                        String errorMsg = "Erro " + responseCode + ": " + response.toString();
-                        Log.e(TAG, errorMsg);
+
+                        String errorDetails = response.toString();
+                        String errorMsg;
+
+                        // Mensagens específicas para códigos de erro comuns
+                        switch (responseCode) {
+                            case 400:
+                                errorMsg = "Erro 400: Requisição inválida. Verifique o caminho do arquivo.";
+                                break;
+                            case 401:
+                                errorMsg = "Erro 401: Token expirado ou inválido. Atualize o token OneDrive.";
+                                break;
+                            case 403:
+                                errorMsg = "Erro 403: Sem permissão. Verifique as permissões do token.";
+                                break;
+                            case 404:
+                                errorMsg = "Erro 404: Caminho não encontrado. Verifique o caminho do arquivo.";
+                                break;
+                            default:
+                                errorMsg = "Erro " + responseCode + ": " + errorDetails;
+                        }
+
+                        Log.e(TAG, "Upload error - Code: " + responseCode + ", Details: " + errorDetails);
                         return errorMsg;
                     }
                 } catch (Exception e) {
