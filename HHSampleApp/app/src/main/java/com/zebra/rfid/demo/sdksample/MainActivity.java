@@ -219,6 +219,28 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
         });
     }
 
+    /**
+     * Atualiza os contadores na interface
+     */
+    private void updateCountersDisplay(int totalReads, int pendingCount, int totalSent) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                textTotalReads.setText(String.valueOf(totalReads));
+                textPendingCount.setText(String.valueOf(pendingCount));
+                textTotalSent.setText(String.valueOf(totalSent));
+
+                // Mostrar/ocultar botão de retry baseado em pendentes
+                if (pendingCount > 0) {
+                    buttonRetry.setVisibility(View.VISIBLE);
+                    buttonRetry.setText("🔄 REENVIAR " + pendingCount + " PENDENTES");
+                } else {
+                    buttonRetry.setVisibility(View.GONE);
+                }
+            }
+        });
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
