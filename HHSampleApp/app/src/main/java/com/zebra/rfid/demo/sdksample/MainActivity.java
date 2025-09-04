@@ -157,6 +157,19 @@ public class MainActivity extends AppCompatActivity implements RFIDHandler.Respo
             Toast.makeText(this,result,Toast.LENGTH_SHORT).show();
             return true;
         }
+
+        if (id == R.id.clear_counters) {
+            syncManager.clearCounters();
+            Toast.makeText(this, "Contadores limpos!", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+
+        if (id == R.id.force_retry) {
+            syncManager.forceRetryAll();
+            Toast.makeText(this, "Forçando reenvio de pendentes...", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+
         return super.onOptionsItemSelected(item);
     }
 
