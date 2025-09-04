@@ -130,12 +130,16 @@ public class OneDriveManager {
 
             private String getFileContent(String token, String filePath) {
                 try {
-                    URL url = new URL(ONEDRIVE_API_BASE + filePath + ":/content");
+                    // Corrigir formato do caminho OneDrive
+                    String correctedPath = formatOneDrivePath(filePath);
+                    URL url = new URL(ONEDRIVE_API_BASE + correctedPath + ":/content");
                     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
                     connection.setRequestProperty("Authorization", "Bearer " + token);
 
                     int responseCode = connection.getResponseCode();
+                    Log.d(TAG, "Get file response: " + responseCode + " para " + correctedPath);
+
                     if (responseCode == 200) {
                         BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
                         StringBuilder content = new StringBuilder();
@@ -147,9 +151,17 @@ public class OneDriveManager {
                         return content.toString();
                     } else if (responseCode == 404) {
                         // Arquivo não existe ainda, retornar string vazia
+                        Log.d(TAG, "Arquivo não existe, será criado: " + correctedPath);
                         return "";
                     } else {
-                        Log.w(TAG, "Erro ao obter conteúdo do arquivo: " + responseCode);
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
+                        reader.close();
+                        Log.w(TAG, "Erro ao obter conteúdo do arquivo: " + responseCode + " - " + response.toString());
                         return "";
                     }
                 } catch (Exception e) {
