@@ -489,6 +489,61 @@ public class OneDriveManager {
         }
     }
 
+    private static boolean isExternalHttpUrl(String p) {
+        if (p == null) return false;
+        String low = p.trim().toLowerCase(Locale.ROOT);
+        if (!(low.startsWith("http://") || low.startsWith("https://"))) return false;
+        return !(low.contains("graph.microsoft.com") || low.contains("1drv.ms") || low.contains("onedrive.live.com") || low.contains("sharepoint.com"));
+    }
+
+    private static String getExternalContent(String urlStr) {
+        try {
+            URL url = new URL(urlStr);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line).append('\n');
+                reader.close();
+                return sb.toString();
+            } else if (code == 404) {
+                return "";
+            } else {
+                Log.w(TAG, "GET externo falhou: " + code + " - " + readError(conn));
+                return "";
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Erro GET externo", e);
+            return "";
+        }
+    }
+
+    private static String uploadExternalFile(String urlStr, String content) {
+        try {
+            URL url = new URL(urlStr);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("PUT");
+            conn.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+            conn.setDoOutput(true);
+            try (DataOutputStream os = new DataOutputStream(conn.getOutputStream())) {
+                os.write(content.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+            }
+            int code = conn.getResponseCode();
+            Log.d(TAG, "Upload externo code: " + code);
+            if (code == 200 || code == 201 || code == 204) {
+                return "RFID salvo com sucesso!";
+            }
+            return "Erro " + code + ": " + readError(conn);
+        } catch (Exception e) {
+            Log.e(TAG, "Erro upload externo", e);
+            return "Erro no upload: " + e.getMessage();
+        }
+    }
+
     private static String formatOneDrivePath(String userPath) {
         if (userPath == null || userPath.trim().isEmpty()) {
             return "/me/drive/root:/dados_rfid.txt";
