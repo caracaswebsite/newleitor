@@ -118,6 +118,7 @@ public class RFIDSyncManager {
                 saveCounters();
                 updateCounters();
                 notifyStatus("RFID " + formattedChipId + " sincronizado!", true);
+                notifyChipStatus(formattedChipId, true, timestamp);
                 Log.d(TAG, "RFID sincronizado com sucesso: " + formattedChipId);
             }
 
@@ -128,8 +129,9 @@ public class RFIDSyncManager {
                 pendingQueue.offer(pending);
                 updateCounters();
                 notifyStatus("Erro sync: " + error.substring(0, Math.min(50, error.length())), false);
+                notifyChipStatus(formattedChipId, false, timestamp);
                 Log.w(TAG, "Erro ao sincronizar RFID, adicionado à fila: " + formattedChipId);
-                
+
                 // Iniciar retry automático se não estiver rodando
                 if (!isRetrying) {
                     startRetryProcess();
