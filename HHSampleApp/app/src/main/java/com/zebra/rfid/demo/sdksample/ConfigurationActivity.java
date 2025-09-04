@@ -72,13 +72,17 @@ public class ConfigurationActivity extends AppCompatActivity {
         String token = editTextOneDriveToken.getText().toString().trim();
         String filePath = editTextFilePath.getText().toString().trim();
 
-        if (token.isEmpty()) {
-            Toast.makeText(this, "Por favor, insira o token do OneDrive", Toast.LENGTH_SHORT).show();
+        if (filePath.isEmpty()) {
+            Toast.makeText(this, "Por favor, insira o caminho do arquivo", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (filePath.isEmpty()) {
-            Toast.makeText(this, "Por favor, insira o caminho do arquivo", Toast.LENGTH_SHORT).show();
+        String low = filePath.toLowerCase();
+        boolean isHttp = low.startsWith("http://") || low.startsWith("https://");
+        boolean needsToken = !isHttp; // URLs externas não precisam de token
+
+        if (needsToken && token.isEmpty()) {
+            Toast.makeText(this, "Insira o token do OneDrive para caminhos OneDrive", Toast.LENGTH_SHORT).show();
             return;
         }
 
