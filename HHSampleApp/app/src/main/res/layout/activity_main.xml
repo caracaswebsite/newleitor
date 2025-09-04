@@ -201,7 +201,7 @@
 
             <!-- Removed RFID statistics panel per user request -->
 
-            <!-- TAG ID and RSSI Labels -->
+            <!-- TAG ID and Reading Time Labels -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -214,22 +214,22 @@
                     android:id="@+id/TagID"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="2"
                     android:text="TAG ID:"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/RSSI"
+                    android:id="@+id/ReadingTime"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:text="RSSI:"
+                    android:layout_weight="1"
+                    android:text="HORA:"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:gravity="end" />
+                    android:gravity="center" />
 
             </LinearLayout>
 
