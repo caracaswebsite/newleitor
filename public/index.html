@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,110 +10,14 @@
     <header class="header-bar">
       <div class="header-inner">
         <h1 class="brand-title">Novo Leitor RFID</h1>
-        <span class="status-badge" id="connection-status">Desconectado</span>
+        <span class="status-badge">Online</span>
       </div>
     </header>
 
     <main class="main-content">
-      <section class="card connection-card">
-        <div class="connection-container">
-          <!-- Protocol Selection -->
-          <div class="protocol-section">
-            <div class="protocol-selection">
-              <div class="radio-group">
-                <input type="radio" id="ziotc" name="protocol" value="ZIOTC" checked>
-                <label for="ziotc" class="protocol-option active">ZIOTC</label>
-                
-                <input type="radio" id="llrp" name="protocol" value="LLRP">
-                <label for="llrp" class="protocol-option">LLRP</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Connection Fields -->
-          <div class="connection-fields">
-            <div class="input-group">
-              <input 
-                type="text" 
-                id="ip-address" 
-                class="connection-input" 
-                placeholder="IP Address" 
-                value="fxr90-a24194.zebra.lan"
-                pattern="[0-9a-zA-Z.-]+"
-              >
-            </div>
-            
-            <div class="input-group" id="password-group">
-              <input 
-                type="password" 
-                id="password" 
-                class="connection-input" 
-                placeholder="Password"
-              >
-            </div>
-            
-            <button id="connect-btn" class="connect-button">
-              <span class="btn-text">Conectar</span>
-              <span class="loading-spinner"></span>
-            </button>
-          </div>
-
-          <!-- Connection Status and Reader Information -->
-          <div class="reader-info">
-            <div class="info-row">
-              <span class="info-label">Status:</span>
-              <span class="info-value" id="status-value">Não conectado</span>
-            </div>
-            
-            <div class="info-row hidden" id="reader-id-row">
-              <span class="info-label">Reader ID:</span>
-              <span class="info-value" id="reader-id-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">ModelName:</span>
-              <span class="info-value" id="model-name-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">Communication Standard:</span>
-              <span class="info-value" id="comm-standard-value">-</span>
-            </div>
-            
-            <div class="info-row hidden" id="country-code-row">
-              <span class="info-label">Country Code:</span>
-              <span class="info-value" id="country-code-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">FirmwareVersion:</span>
-              <span class="info-value" id="firmware-version-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">RSSI Filter:</span>
-              <span class="info-value" id="rssi-filter-value">-</span>
-            </div>
-            
-            <div class="info-row">
-              <span class="info-label">SDK Version:</span>
-              <span class="info-value" id="sdk-version-value">3.0.4.192</span>
-            </div>
-          </div>
-
-          <!-- Action Buttons for Connected State -->
-          <div class="action-buttons hidden" id="action-buttons">
-            <button class="action-btn" id="inventory-btn">
-              📋 Inventory
-            </button>
-            <button class="action-btn" id="tag-settings-btn">
-              🏷️ Tag Settings
-            </button>
-            <button class="action-btn" id="capabilities-btn">
-              ⚙️ Reader Capabilities
-            </button>
-          </div>
-        </div>
+      <section class="card intro-card">
+        <h2 class="section-title">Aplicação iniciada</h2>
+        <p class="section-text">Seu servidor está em execução. Comece a desenvolver adicionando páginas e lógica aqui.</p>
       </section>
     </main>
 
@@ -121,7 +25,6 @@
       <div class="footer-inner">&copy; <span id="year"></span> Novo Leitor RFID</div>
     </footer>
 
-    <script src="/rfid-connection.js"></script>
     <script>
       document.getElementById('year').textContent = new Date().getFullYear();
     </script>
