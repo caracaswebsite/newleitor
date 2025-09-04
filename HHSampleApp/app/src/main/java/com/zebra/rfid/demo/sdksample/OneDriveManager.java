@@ -677,6 +677,37 @@ public class OneDriveManager {
         }
     }
 
+    private static boolean verifyExternalAppend(String urlStr, String line) {
+        String content = getExternalContent(urlStr);
+        return content != null && content.contains(line.trim());
+    }
+
+    private static boolean sftpVerifyContains(String host, int port, String user, String pass, String remotePath, String line) {
+        Session session = null; ChannelSftp sftp = null;
+        try {
+            JSch jsch = new JSch();
+            session = jsch.getSession(user, host, port);
+            session.setPassword(pass);
+            java.util.Properties config = new java.util.Properties();
+            config.put("StrictHostKeyChecking", "no");
+            session.setConfig(config);
+            session.connect(10000);
+            sftp = (ChannelSftp) session.openChannel("sftp");
+            sftp.connect(10000);
+            java.io.InputStream is = sftp.get(remotePath);
+            java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(is, StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String l; while ((l = br.readLine()) != null) { sb.append(l).append('\n'); }
+            br.close();
+            return sb.toString().contains(line.trim());
+        } catch (Exception e) {
+            return false;
+        } finally {
+            try { if (sftp != null) sftp.disconnect(); } catch (Exception ignore) {}
+            try { if (session != null) session.disconnect(); } catch (Exception ignore) {}
+        }
+    }
+
     private static String formatOneDrivePath(String userPath) {
         if (userPath == null || userPath.trim().isEmpty()) {
             return "/me/drive/root:/dados_rfid.txt";
