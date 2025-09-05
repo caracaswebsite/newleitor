@@ -37,6 +37,13 @@ public class MainActivity extends AppCompatActivity {
     private RFIDSyncManager syncManager;
     private ToneGenerator toneGen;
 
+    private static class ChipRow {
+        String chipId; String timestamp; boolean sent;
+        ChipRow(String c, String t, boolean s){chipId=c;timestamp=t;sent=s;}
+    }
+    private java.util.ArrayList<ChipRow> chipRows = new java.util.ArrayList<>();
+    private static final int MAX_ROWS = 200;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -87,7 +94,14 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             @Override
-            public void onChipStatusChanged(String chipId, boolean sent, String timestamp) { }
+            public void onChipStatusChanged(String chipId, boolean sent, String timestamp) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        upsertRow(chipId, timestamp, sent);
+                        renderRows();
+                    }
+                });
+            }
         });
 
         // Show initial config status
@@ -156,6 +170,23 @@ public class MainActivity extends AppCompatActivity {
     public void StartInventory(View view) { rfidHandler.performInventory(); }
     public void StopInventory(View view) { rfidHandler.stopInventory(); }
     public void testFunction(View view) { rfidHandler.testFunction(); }
+
+    // Lista de chips com status
+    private void upsertRow(String chipId, String timestamp, boolean sent) {
+        for (ChipRow r : chipRows) {
+            if (r.chipId.equals(chipId) && r.timestamp.equals(timestamp)) { r.sent = sent; return; }
+        }
+        chipRows.add(0, new ChipRow(chipId, timestamp, sent));
+        while (chipRows.size() > MAX_ROWS) chipRows.remove(chipRows.size() - 1);
+    }
+    private void renderRows() {
+        if (editTextRfid == null) return;
+        StringBuilder sb = new StringBuilder();
+        for (ChipRow r : chipRows) {
+            sb.append(r.chipId).append("  ").append(r.timestamp).append("  ").append(r.sent ? "✅" : "⏳").append('\n');
+        }
+        editTextRfid.setText(sb.toString());
+    }
 
     // Callbacks from RFIDHandler
     public void handleTagdata(final TagData[] tagData) {
