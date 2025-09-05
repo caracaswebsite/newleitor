@@ -113,14 +113,15 @@
             <TextView
                 android:id="@+id/textViewStatusrfid"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:background="@color/background_input"
-                android:padding="12dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
                 android:textColor="@color/text_primary"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:fontFamily="monospace"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="6dp" />
 
 
             <!-- Action Buttons (3 buttons in a row) -->
