@@ -205,10 +205,7 @@ public class MainActivity extends AppCompatActivity {
                     String time = df.format(new java.util.Date(now));
                     if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
                     if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
-                    if (editTextRfid != null) {
-                        // Mostra apenas o último lido
-                        editTextRfid.setText(id + "\n");
-                    }
+                    // A lista com status é atualizada via callbacks do SyncManager (renderRows)
                     if (toneGen != null) {
                         try { toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 150); } catch (Throwable ignore) {}
                     }
