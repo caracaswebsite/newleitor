@@ -182,9 +182,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@color/tag_background"
-                android:padding="12dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="6dp"
                 android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
+                android:layout_marginBottom="4dp">
 
                 <TextView
                     android:id="@+id/TagID"
@@ -193,7 +194,7 @@
                     android:layout_weight="2"
                     android:text="TAG ID:"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -203,9 +204,9 @@
                     android:layout_weight="1"
                     android:text="HORA:"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textStyle="bold"
-                    android:gravity="center" />
+                    android:gravity="end" />
 
             </LinearLayout>
 
