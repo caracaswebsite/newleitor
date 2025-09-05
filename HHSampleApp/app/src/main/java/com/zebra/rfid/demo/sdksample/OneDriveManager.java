@@ -3,6 +3,11 @@ package com.zebra.rfid.demo.sdksample;
 import android.content.Context;
 import android.os.AsyncTask;
 import android.util.Log;
+import android.provider.MediaStore;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
@@ -48,7 +53,7 @@ public class OneDriveManager {
             @Override
             protected String doInBackground(Void... voids) {
                 try {
-                    // Primeiro testa acesso básico
+                    // Primeiro testa acesso b��sico
                     URL url = new URL(ONEDRIVE_API_BASE + "/me/drive");
                     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
@@ -535,6 +540,80 @@ public class OneDriveManager {
             try { if (sftp != null) sftp.disconnect(); } catch (Exception ignore) {}
             try { if (session != null) session.disconnect(); } catch (Exception ignore) {}
         }
+    }
+
+    public static void downloadSftpToDownloads(Context context, OneDriveCallback cb) {
+        new AsyncTask<Void, Void, String>() {
+            boolean ok = false;
+            @Override
+            protected String doInBackground(Void... voids) {
+                String host = ConfigurationActivity.getSftpHost(context);
+                int port = ConfigurationActivity.getSftpPort(context);
+                String user = ConfigurationActivity.getSftpUser(context);
+                String pass = ConfigurationActivity.getSftpPassword(context);
+                String remote = ConfigurationActivity.getSftpRemotePath(context);
+                if (host == null || host.isEmpty() || remote == null || remote.isEmpty()) return "SFTP não configurado";
+                Session session = null; ChannelSftp sftp = null;
+                try {
+                    JSch jsch = new JSch();
+                    session = jsch.getSession(user, host, port);
+                    session.setPassword(pass);
+                    java.util.Properties config = new java.util.Properties();
+                    config.put("StrictHostKeyChecking", "no");
+                    session.setConfig(config);
+                    session.connect(10000);
+                    sftp = (ChannelSftp) session.openChannel("sftp");
+                    sftp.connect(10000);
+                    java.io.InputStream is = sftp.get(remote);
+                    byte[] data = readAllBytes(is);
+                    is.close();
+                    String filename = remote.contains("/") ? remote.substring(remote.lastIndexOf('/') + 1) : remote;
+                    String path = saveToDownloads(context, filename, data);
+                    ok = path != null;
+                    return ok ? "Arquivo salvo em Downloads: " + filename : "Falha ao salvar em Downloads";
+                } catch (Exception e) {
+                    return "Erro ao baixar: " + e.getMessage();
+                } finally {
+                    try { if (sftp != null) sftp.disconnect(); } catch (Exception ignore) {}
+                    try { if (session != null) session.disconnect(); } catch (Exception ignore) {}
+                }
+            }
+            @Override
+            protected void onPostExecute(String r) { if (ok) cb.onSuccess(r); else cb.onError(r); }
+        }.execute();
+    }
+
+    private static byte[] readAllBytes(java.io.InputStream is) throws java.io.IOException {
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192]; int n;
+        while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+        return bos.toByteArray();
+    }
+
+    private static String saveToDownloads(Context ctx, String filename, byte[] data) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+                Uri collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                Uri item = ctx.getContentResolver().insert(collection, values);
+                if (item == null) return null;
+                try (java.io.OutputStream os = ctx.getContentResolver().openOutputStream(item)) {
+                    os.write(data);
+                }
+                values.clear(); values.put(MediaStore.Downloads.IS_PENDING, 0);
+                ctx.getContentResolver().update(item, values, null, null);
+                return item.toString();
+            } else {
+                java.io.File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) dir.mkdirs();
+                java.io.File f = new java.io.File(dir, filename);
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f)) { fos.write(data); }
+                return f.getAbsolutePath();
+            }
+        } catch (Exception e) { return null; }
     }
 
     private static String readError(HttpURLConnection connection) {

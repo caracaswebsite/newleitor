@@ -232,7 +232,7 @@
                     android:layout_weight="2"
                     android:text="TAG ID:"
                     android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -242,7 +242,7 @@
                     android:layout_weight="1"
                     android:text="HORA:"
                     android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:gravity="center" />
 

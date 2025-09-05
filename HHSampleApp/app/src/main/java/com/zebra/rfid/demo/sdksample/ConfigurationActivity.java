@@ -22,6 +22,8 @@ public class ConfigurationActivity extends AppCompatActivity {
     private Button buttonSaveConfig;
     private Button buttonTestConnection;
     private Button buttonEditSftp;
+    private Button buttonClearRows;
+    private Button buttonDownloadFile;
 
     private static final String BASE_PATH = "/home/u219379728/domains/flowlive.com.br/public_html/Repositorio_RFID";
 
@@ -46,6 +48,8 @@ public class ConfigurationActivity extends AppCompatActivity {
         buttonSaveConfig = findViewById(R.id.buttonSaveConfig);
         buttonTestConnection = findViewById(R.id.buttonTestConnection);
         buttonEditSftp = findViewById(R.id.buttonEditSftp);
+        buttonClearRows = findViewById(R.id.buttonClearRows);
+        buttonDownloadFile = findViewById(R.id.buttonDownloadFile);
 
         // Prefill e carregar
         prefillDefaults();
@@ -72,6 +76,31 @@ public class ConfigurationActivity extends AppCompatActivity {
                 boolean enable = !editTextSftpHost.isEnabled();
                 setSftpFieldsEnabled(enable);
                 buttonEditSftp.setText(enable ? "BLOQUEAR" : "EDITAR");
+            }
+        });
+
+        buttonClearRows.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SharedPreferences p = getSharedPreferences("ChipRows", MODE_PRIVATE);
+                p.edit().putString("rows_json", "").apply();
+                Toast.makeText(ConfigurationActivity.this, "Registros limpos da tela", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        buttonDownloadFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                OneDriveManager.downloadSftpToDownloads(ConfigurationActivity.this, new OneDriveManager.OneDriveCallback() {
+                    @Override
+                    public void onSuccess(String message) {
+                        Toast.makeText(ConfigurationActivity.this, message, Toast.LENGTH_LONG).show();
+                    }
+                    @Override
+                    public void onError(String error) {
+                        Toast.makeText(ConfigurationActivity.this, error, Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         });
     }
@@ -206,6 +235,11 @@ public class ConfigurationActivity extends AppCompatActivity {
         if (editTextSftpUser != null) editTextSftpUser.setText("u219379728");
         if (editTextSftpPassword != null) editTextSftpPassword.setText("Doguinh@2511");
         if (editTextSftpFileName != null) editTextSftpFileName.setText("indomit_bombinhas.txt");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
     }
 
     private void setSftpFieldsEnabled(boolean enabled) {

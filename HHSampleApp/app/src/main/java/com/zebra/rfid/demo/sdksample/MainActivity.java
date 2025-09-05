@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
     }
     private java.util.ArrayList<ChipRow> chipRows = new java.util.ArrayList<>();
     private static final int MAX_ROWS = 200;
-    private static final int CHIP_COL_WIDTH = 36;
+    private static final int CHIP_COL_WIDTH = 30;
     private static final String PREFS_ROWS = "ChipRows";
     private static final String KEY_ROWS_JSON = "rows_json";
     private static final String PREFS_BATTERY = "BatteryPrefs";
@@ -275,6 +275,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateConfigStatus();
+        loadRowsFromPrefs();
+        renderRows();
         if (hasBtPermissions()) {
             String status = rfidHandler.onResume();
             if (statusTextViewRFID != null && status != null && !status.isEmpty()) {
