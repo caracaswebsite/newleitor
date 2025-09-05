@@ -152,40 +152,56 @@ public class MainActivity extends AppCompatActivity {
     public void testFunction(View view) { rfidHandler.testFunction(); }
 
     // Callbacks from RFIDHandler
-    public void handleTagdata(TagData[] tagData) {
+    public void handleTagdata(final TagData[] tagData) {
         if (tagData == null || tagData.length == 0) return;
-        for (TagData t : tagData) {
-            if (t == null) continue;
-            String id = t.getTagID();
-            long now = System.currentTimeMillis();
-            java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
-            String time = df.format(new java.util.Date(now));
-            if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
-            if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
-            if (editTextRfid != null) {
-                String prev = editTextRfid.getText() == null ? "" : editTextRfid.getText().toString();
-                editTextRfid.setText(prev + id + "\n");
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                for (TagData t : tagData) {
+                    if (t == null) continue;
+                    String id = t.getTagID();
+                    long now = System.currentTimeMillis();
+                    java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
+                    String time = df.format(new java.util.Date(now));
+                    if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
+                    if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
+                    if (editTextRfid != null) {
+                        String prev = editTextRfid.getText() == null ? "" : editTextRfid.getText().toString();
+                        editTextRfid.setText(prev + id + "\n");
+                    }
+                    if (syncManager != null) {
+                        syncManager.addRFIDRead(id);
+                    }
+                }
             }
-            if (syncManager != null) {
-                syncManager.addRFIDRead(id);
-            }
-        }
+        });
     }
 
     public void handleTriggerPress(boolean pressed) {
         if (pressed) rfidHandler.performInventory(); else rfidHandler.stopInventory();
     }
 
-    public void barcodeData(String val) {
-        Toast.makeText(this, "BARCODE: " + val, Toast.LENGTH_SHORT).show();
+    public void barcodeData(final String val) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                Toast.makeText(MainActivity.this, "BARCODE: " + val, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
-    public void sendToast(String val) {
-        Toast.makeText(this, val, Toast.LENGTH_SHORT).show();
+    public void sendToast(final String val) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                Toast.makeText(MainActivity.this, val, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
-    public void updateBatteryLevel(int level) {
-        if (batteryStatus != null) batteryStatus.setText(level + "%");
+    public void updateBatteryLevel(final int level) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (batteryStatus != null) batteryStatus.setText(level + "%");
+            }
+        });
     }
 
     @Override
