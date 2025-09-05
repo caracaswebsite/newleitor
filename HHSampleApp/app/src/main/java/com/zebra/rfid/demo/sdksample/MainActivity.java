@@ -177,7 +177,12 @@ public class MainActivity extends AppCompatActivity {
         if (editTextRfid == null) return;
         StringBuilder sb = new StringBuilder();
         for (ChipRow r : chipRows) {
-            sb.append(r.chipId).append("  ").append(r.timestamp).append("  ").append(r.sent ? "✅" : "⏳").append('\n');
+            String timeOnly = r.timestamp;
+            int idx = timeOnly.indexOf(',');
+            if (idx >= 0 && idx + 1 < timeOnly.length()) {
+                timeOnly = timeOnly.substring(idx + 1);
+            }
+            sb.append(r.chipId).append("  ").append(timeOnly).append("  ").append(r.sent ? "✅" : "📤").append('\n');
         }
         editTextRfid.setText(sb.toString());
     }
@@ -189,7 +194,8 @@ public class MainActivity extends AppCompatActivity {
             @Override public void run() {
                 for (TagData t : tagData) {
                     if (t == null) continue;
-                    String id = t.getTagID();
+                    String rawId = t.getTagID();
+                    String id = OneDriveManager.formatChipId(rawId);
                     // Single-shot: ignore duplicates within window BEFORE UI
                     if (syncManager != null && !syncManager.allowRead(id)) {
                         continue;
@@ -199,13 +205,13 @@ public class MainActivity extends AppCompatActivity {
                     String time = tf.format(new java.util.Date(now));
                     if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
                     if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
-                    // Inserir imediatamente na lista como pendente
+                    // Timestamp único para UI e sync
                     java.text.SimpleDateFormat dfDate = new java.text.SimpleDateFormat("ddMMyyyy", java.util.Locale.getDefault());
                     String ts = dfDate.format(new java.util.Date(now)) + "," + time;
                     upsertRow(id, ts, false);
                     renderRows();
                     if (syncManager != null) {
-                        syncManager.addRFIDRead(id);
+                        syncManager.addRFIDRead(id, ts);
                     }
                 }
             }
