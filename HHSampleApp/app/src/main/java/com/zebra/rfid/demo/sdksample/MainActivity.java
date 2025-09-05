@@ -99,10 +99,12 @@ public class MainActivity extends AppCompatActivity {
             }
             @Override
             public void onSyncStatusChanged(String status, boolean success) {
-                if (oneDriveStatus != null) {
-                    oneDriveStatus.setText(status);
-                    oneDriveStatus.setTextColor(getResources().getColor(success ? R.color.success_color : R.color.error_color));
+                if (oneDriveStatus == null) return;
+                if (success && status != null && status.startsWith("RFID ")) {
+                    return; // não exibir "RFID ... sincronizado!"
                 }
+                oneDriveStatus.setText(status);
+                oneDriveStatus.setTextColor(getResources().getColor(success ? R.color.success_color : R.color.error_color));
             }
             @Override
             public void onChipStatusChanged(String chipId, boolean sent, String timestamp) {
