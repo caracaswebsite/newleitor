@@ -15,6 +15,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.zebra.rfid.api3.TagData;
+import android.media.ToneGenerator;
+import android.media.AudioManager;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -33,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
     // RFID
     private RFIDHandler rfidHandler = new RFIDHandler();
     private RFIDSyncManager syncManager;
+    private ToneGenerator toneGen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,6 +92,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Show initial config status
         updateConfigStatus();
+
+        // Beep generator
+        try { toneGen = new ToneGenerator(AudioManager.STREAM_MUSIC, 80); } catch (Throwable ignore) {}
 
         // Init RFID only after runtime permissions
         if (hasBtPermissions()) {
@@ -159,14 +165,21 @@ public class MainActivity extends AppCompatActivity {
                 for (TagData t : tagData) {
                     if (t == null) continue;
                     String id = t.getTagID();
+                    // Single-shot: ignore duplicates within window BEFORE UI
+                    if (syncManager != null && !syncManager.allowRead(id)) {
+                        continue;
+                    }
                     long now = System.currentTimeMillis();
                     java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
                     String time = df.format(new java.util.Date(now));
                     if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
                     if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
                     if (editTextRfid != null) {
-                        String prev = editTextRfid.getText() == null ? "" : editTextRfid.getText().toString();
-                        editTextRfid.setText(prev + id + "\n");
+                        // Mostra apenas o último lido
+                        editTextRfid.setText(id + "\n");
+                    }
+                    if (toneGen != null) {
+                        try { toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 150); } catch (Throwable ignore) {}
                     }
                     if (syncManager != null) {
                         syncManager.addRFIDRead(id);
@@ -208,7 +221,12 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateConfigStatus();
-        if (hasBtPermissions()) rfidHandler.onResume();
+        if (hasBtPermissions()) {
+            String status = rfidHandler.onResume();
+            if (statusTextViewRFID != null && status != null && !status.isEmpty()) {
+                statusTextViewRFID.setText(status);
+            }
+        }
     }
 
     @Override
@@ -221,5 +239,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         rfidHandler.onDestroy();
+        if (toneGen != null) { try { toneGen.release(); } catch (Throwable ignore) {} }
     }
 }
