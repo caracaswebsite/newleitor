@@ -190,7 +190,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void handleTriggerPress(boolean pressed) {
-        if (pressed) rfidHandler.performInventory(); else rfidHandler.stopInventory();
+        if (pressed) {
+            if (toneGen != null) { try { toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 120); } catch (Throwable ignore) {} }
+            rfidHandler.performInventory();
+        } else {
+            rfidHandler.stopInventory();
+        }
     }
 
     public void barcodeData(final String val) {
