@@ -47,6 +47,8 @@ public class MainActivity extends AppCompatActivity {
     private static final int CHIP_COL_WIDTH = 36;
     private static final String PREFS_ROWS = "ChipRows";
     private static final String KEY_ROWS_JSON = "rows_json";
+    private static final String PREFS_BATTERY = "BatteryPrefs";
+    private static final String KEY_BATTERY_LEVEL = "level";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,6 +68,7 @@ public class MainActivity extends AppCompatActivity {
         // Carregar lista salva
         loadRowsFromPrefs();
         renderRows();
+        loadBatteryFromPrefs();
 
         // Config button
         Button buttonConfig = findViewById(R.id.buttonConfig);
@@ -260,6 +263,10 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(new Runnable() {
             @Override public void run() {
                 if (batteryStatus != null) batteryStatus.setText(level + "%");
+                try {
+                    SharedPreferences p = getSharedPreferences(PREFS_BATTERY, MODE_PRIVATE);
+                    p.edit().putInt(KEY_BATTERY_LEVEL, level).apply();
+                } catch (Exception ignore) { }
             }
         });
     }
@@ -273,6 +280,7 @@ public class MainActivity extends AppCompatActivity {
             if (statusTextViewRFID != null && status != null && !status.isEmpty()) {
                 statusTextViewRFID.setText(status);
             }
+            loadBatteryFromPrefs();
         }
     }
 
@@ -304,6 +312,14 @@ public class MainActivity extends AppCompatActivity {
             }
             SharedPreferences prefs = getSharedPreferences(PREFS_ROWS, MODE_PRIVATE);
             prefs.edit().putString(KEY_ROWS_JSON, arr.toString()).apply();
+        } catch (Exception ignore) { }
+    }
+
+    private void loadBatteryFromPrefs() {
+        try {
+            SharedPreferences p = getSharedPreferences(PREFS_BATTERY, MODE_PRIVATE);
+            int level = p.getInt(KEY_BATTERY_LEVEL, -1);
+            if (level >= 0 && batteryStatus != null) batteryStatus.setText(level + "%");
         } catch (Exception ignore) { }
     }
 
