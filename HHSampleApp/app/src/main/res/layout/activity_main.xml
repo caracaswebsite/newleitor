@@ -185,10 +185,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@color/background_input"
-                android:padding="12dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="8dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -209,7 +210,7 @@
                     android:fontFamily="monospace"
                     android:background="@color/tag_background"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="4dp" />
+                    android:paddingVertical="2dp" />
 
             </LinearLayout>
 
@@ -252,7 +253,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="260dp"
                 android:background="@color/card_background"
-                android:padding="12dp">
+                android:padding="12dp"
+                android:scrollbars="vertical"
+                android:fadeScrollbars="false"
+                android:overScrollMode="always"
+                android:fillViewport="true">
 
                 <TextView
                     android:id="@+id/edittextrfid"
