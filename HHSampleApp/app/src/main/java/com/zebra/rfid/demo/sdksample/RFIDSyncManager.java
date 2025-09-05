@@ -89,40 +89,50 @@ public class RFIDSyncManager {
     }
     
     /**
-     * Adiciona um novo RFID lido
+     * Adiciona um novo RFID lido (gera timestamp internamente) respeitando modo único
      */
     public void addRFIDRead(String chipId) {
         if (!allowRead(chipId)) {
             Log.d(TAG, "Ignorado por modo único: " + chipId);
             return;
         }
-        totalReads++;
-        saveCounters();
-        
-        // Formatar timestamp
+        // Gera timestamp e delega para a sobrecarga que usa timestamp fornecido
         SimpleDateFormat dateFormat = new SimpleDateFormat("ddMMyyyy", Locale.getDefault());
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
         Date now = new Date();
         String timestamp = dateFormat.format(now) + "," + timeFormat.format(now);
-        String key = makeKey(chipId, timestamp);
+        addRFIDRead(chipId, timestamp);
+    }
+
+    /**
+     * Adiciona um novo RFID lido usando um timestamp já calculado pelo chamador (mantém UI e sync alinhados)
+     */
+    public void addRFIDRead(String chipId, String timestamp) {
+        totalReads++;
+        saveCounters();
+
+        String formattedId = OneDriveManager.formatChipId(chipId);
+        String key = makeKey(formattedId, timestamp);
 
         // Se este evento já foi enviado, não reenviar
         if (sentKeys.contains(key)) {
             Log.d(TAG, "Ignorando evento já enviado: " + key);
-            notifyChipStatus(OneDriveManager.formatChipId(chipId), true, timestamp);
+            notifyChipStatus(formattedId, true, timestamp);
             return;
         }
 
         if (OneDriveManager.isConfigured(context)) {
-            // Tentar enviar imediatamente
-            trySync(chipId, timestamp, false);
+            // Enviar imediatamente
+            trySync(formattedId, timestamp, false);
         } else {
             // Adicionar à fila se não configurado (sem duplicar)
             if (!isInQueue(key)) {
-                pendingQueue.offer(new PendingRFID(chipId, timestamp));
+                pendingQueue.offer(new PendingRFID(formattedId, timestamp));
                 updateCounters();
             }
             notifyStatus("OneDrive não configurado", false);
+            // Feedback visual imediato
+            notifyChipStatus(formattedId, false, timestamp);
         }
     }
     
