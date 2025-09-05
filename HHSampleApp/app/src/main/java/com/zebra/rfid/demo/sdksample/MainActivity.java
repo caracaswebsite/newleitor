@@ -15,8 +15,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.zebra.rfid.api3.TagData;
-import android.media.ToneGenerator;
-import android.media.AudioManager;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -35,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
     // RFID
     private RFIDHandler rfidHandler = new RFIDHandler();
     private RFIDSyncManager syncManager;
-    private ToneGenerator toneGen;
 
     private static class ChipRow {
         String chipId; String timestamp; boolean sent;
@@ -106,9 +103,6 @@ public class MainActivity extends AppCompatActivity {
 
         // Show initial config status
         updateConfigStatus();
-
-        // Beep generator
-        try { toneGen = new ToneGenerator(AudioManager.STREAM_MUSIC, 80); } catch (Throwable ignore) {}
 
         // Init RFID only after runtime permissions
         if (hasBtPermissions()) {
@@ -210,9 +204,6 @@ public class MainActivity extends AppCompatActivity {
                     String ts = dfDate.format(new java.util.Date(now)) + "," + time;
                     upsertRow(id, ts, false);
                     renderRows();
-                    if (toneGen != null) {
-                        try { toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 150); } catch (Throwable ignore) {}
-                    }
                     if (syncManager != null) {
                         syncManager.addRFIDRead(id);
                     }
@@ -223,7 +214,6 @@ public class MainActivity extends AppCompatActivity {
 
     public void handleTriggerPress(boolean pressed) {
         if (pressed) {
-            if (toneGen != null) { try { toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 120); } catch (Throwable ignore) {} }
             rfidHandler.performInventory();
         } else {
             rfidHandler.stopInventory();
@@ -276,6 +266,5 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         rfidHandler.onDestroy();
-        if (toneGen != null) { try { toneGen.release(); } catch (Throwable ignore) {} }
     }
 }
