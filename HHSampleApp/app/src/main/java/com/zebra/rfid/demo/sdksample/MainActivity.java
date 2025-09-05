@@ -108,7 +108,11 @@ public class MainActivity extends AppCompatActivity {
             public void onChipStatusChanged(String chipId, boolean sent, String timestamp) {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        upsertRow(chipId, timestamp, sent);
+                        if (sent) {
+                            markRowSent(chipId, timestamp);
+                        } else {
+                            upsertRow(chipId, timestamp, false);
+                        }
                         renderRows();
                     }
                 });
@@ -181,11 +185,20 @@ public class MainActivity extends AppCompatActivity {
 
     // Lista de chips com status
     private void upsertRow(String chipId, String timestamp, boolean sent) {
-        for (ChipRow r : chipRows) {
-            if (r.chipId.equals(chipId) && r.timestamp.equals(timestamp)) { r.sent = sent; return; }
-        }
+        // Sempre adiciona uma nova linha; não consolida duplicados
         chipRows.add(0, new ChipRow(chipId, timestamp, sent));
         while (chipRows.size() > MAX_ROWS) chipRows.remove(chipRows.size() - 1);
+    }
+
+    private void markRowSent(String chipId, String timestamp) {
+        for (ChipRow r : chipRows) {
+            if (r.chipId.equals(chipId) && r.timestamp.equals(timestamp) && !r.sent) {
+                r.sent = true;
+                return;
+            }
+        }
+        // Fallback: se não encontrou correspondente, adiciona como enviado
+        upsertRow(chipId, timestamp, true);
     }
     private void renderRows() {
         if (editTextRfid == null) return;
@@ -329,9 +342,9 @@ public class MainActivity extends AppCompatActivity {
         try {
             SharedPreferences prefs = getSharedPreferences(PREFS_ROWS, MODE_PRIVATE);
             String json = prefs.getString(KEY_ROWS_JSON, "");
+            chipRows.clear();
             if (json == null || json.isEmpty()) return;
             JSONArray arr = new JSONArray(json);
-            chipRows.clear();
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
                 String c = o.optString("c", "");
