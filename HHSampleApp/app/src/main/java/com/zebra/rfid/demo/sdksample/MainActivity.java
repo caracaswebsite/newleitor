@@ -1,6 +1,9 @@
 package com.zebra.rfid.demo.sdksample;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -8,10 +11,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.zebra.rfid.api3.TagData;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final int REQ_BT = 1001;
 
     // UI
     TextView statusTextViewRFID; // usado por RFIDHandler
@@ -65,7 +72,6 @@ public class MainActivity extends AppCompatActivity {
         syncManager.setSyncStatusListener(new RFIDSyncManager.SyncStatusListener() {
             @Override
             public void onCountersUpdated(int totalReads, int pendingCount, int totalSent) {
-                // Show compact summary in header
                 if (syncStatus != null) {
                     syncStatus.setText("Lidas:" + totalReads + " Pend:" + pendingCount + " Env:" + totalSent);
                 }
@@ -78,17 +84,51 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             @Override
-            public void onChipStatusChanged(String chipId, boolean sent, String timestamp) {
-                // optional visual feedback; keep minimal
-            }
+            public void onChipStatusChanged(String chipId, boolean sent, String timestamp) { }
         });
 
         // Show initial config status
         updateConfigStatus();
 
-        // Init RFID
+        // Init RFID only after runtime permissions
+        if (hasBtPermissions()) {
+            initRfid();
+        } else {
+            requestBtPermissions();
+        }
+    }
+
+    private void initRfid() {
         rfidHandler.setMainActivity(this);
         rfidHandler.onCreate(this);
+    }
+
+    private boolean hasBtPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                    && ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
+        } else {
+            // For older versions, no runtime BT perms (location may be needed for BLE scanning; not used here)
+            return true;
+        }
+    }
+
+    private void requestBtPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN},
+                    REQ_BT);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_BT) {
+            boolean granted = true;
+            for (int r : grantResults) granted &= (r == PackageManager.PERMISSION_GRANTED);
+            if (granted) initRfid(); else Toast.makeText(this, "Permissões Bluetooth negadas", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void updateConfigStatus() {
@@ -120,18 +160,12 @@ public class MainActivity extends AppCompatActivity {
             long now = System.currentTimeMillis();
             java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
             String time = df.format(new java.util.Date(now));
-
-            // Update header labels
             if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
             if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
-
-            // Append to list
             if (editTextRfid != null) {
                 String prev = editTextRfid.getText() == null ? "" : editTextRfid.getText().toString();
                 editTextRfid.setText(prev + id + "\n");
             }
-
-            // Queue for sync (with unique mode filtering inside manager)
             if (syncManager != null) {
                 syncManager.addRFIDRead(id);
             }
@@ -158,7 +192,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateConfigStatus();
-        rfidHandler.onResume();
+        if (hasBtPermissions()) rfidHandler.onResume();
     }
 
     @Override
