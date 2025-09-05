@@ -3,6 +3,7 @@ package com.zebra.rfid.demo.sdksample;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -15,6 +16,9 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.zebra.rfid.api3.TagData;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -40,6 +44,9 @@ public class MainActivity extends AppCompatActivity {
     }
     private java.util.ArrayList<ChipRow> chipRows = new java.util.ArrayList<>();
     private static final int MAX_ROWS = 200;
+    private static final int CHIP_COL_WIDTH = 36;
+    private static final String PREFS_ROWS = "ChipRows";
+    private static final String KEY_ROWS_JSON = "rows_json";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +62,10 @@ public class MainActivity extends AppCompatActivity {
         readingTimeLabel = findViewById(R.id.ReadingTime);
         syncStatus = findViewById(R.id.syncStatus);
         buttonUniqueMode = findViewById(R.id.buttonUniqueMode);
+
+        // Carregar lista salva
+        loadRowsFromPrefs();
+        renderRows();
 
         // Config button
         Button buttonConfig = findViewById(R.id.buttonConfig);
@@ -182,9 +193,12 @@ public class MainActivity extends AppCompatActivity {
             if (idx >= 0 && idx + 1 < timeOnly.length()) {
                 timeOnly = timeOnly.substring(idx + 1);
             }
-            sb.append(r.chipId).append("  ").append(timeOnly).append("  ").append(r.sent ? "✅" : "📤").append('\n');
+            String icon = r.sent ? "✅" : "📤";
+            String line = String.format(java.util.Locale.getDefault(), "%-" + CHIP_COL_WIDTH + "s  %8s  %s", r.chipId, timeOnly, icon);
+            sb.append(line).append('\n');
         }
         editTextRfid.setText(sb.toString());
+        saveRowsToPrefs();
     }
 
     // Callbacks from RFIDHandler
@@ -266,11 +280,47 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         rfidHandler.onPause();
+        saveRowsToPrefs();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         rfidHandler.onDestroy();
+        saveRowsToPrefs();
+    }
+
+    private void saveRowsToPrefs() {
+        try {
+            JSONArray arr = new JSONArray();
+            int limit = Math.min(chipRows.size(), MAX_ROWS);
+            for (int i = 0; i < limit; i++) {
+                ChipRow r = chipRows.get(i);
+                JSONObject o = new JSONObject();
+                o.put("c", r.chipId);
+                o.put("t", r.timestamp);
+                o.put("s", r.sent);
+                arr.put(o);
+            }
+            SharedPreferences prefs = getSharedPreferences(PREFS_ROWS, MODE_PRIVATE);
+            prefs.edit().putString(KEY_ROWS_JSON, arr.toString()).apply();
+        } catch (Exception ignore) { }
+    }
+
+    private void loadRowsFromPrefs() {
+        try {
+            SharedPreferences prefs = getSharedPreferences(PREFS_ROWS, MODE_PRIVATE);
+            String json = prefs.getString(KEY_ROWS_JSON, "");
+            if (json == null || json.isEmpty()) return;
+            JSONArray arr = new JSONArray(json);
+            chipRows.clear();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                String c = o.optString("c", "");
+                String t = o.optString("t", "");
+                boolean s = o.optBoolean("s", false);
+                chipRows.add(new ChipRow(c, t, s));
+            }
+        } catch (Exception ignore) { }
     }
 }
