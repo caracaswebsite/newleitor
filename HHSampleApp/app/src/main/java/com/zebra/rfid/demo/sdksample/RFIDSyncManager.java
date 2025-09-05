@@ -143,6 +143,8 @@ public class RFIDSyncManager {
         if (!isRetry) {
             Log.d(TAG, "Tentando sincronizar RFID: " + formattedChipId);
         }
+        // Notificar como pendente imediatamente
+        notifyChipStatus(formattedChipId, false, timestamp);
 
         OneDriveManager.saveRFIDData(context, formattedChipId, new OneDriveManager.OneDriveCallback() {
             @Override
