@@ -204,13 +204,13 @@ public class MainActivity extends AppCompatActivity {
         if (editTextRfid == null) return;
         StringBuilder sb = new StringBuilder();
         for (ChipRow r : chipRows) {
+            if (!r.sent) continue; // exibir apenas o que subiu
             String timeOnly = r.timestamp;
             int idx = timeOnly.indexOf(',');
             if (idx >= 0 && idx + 1 < timeOnly.length()) {
                 timeOnly = timeOnly.substring(idx + 1);
             }
-            String icon = r.sent ? "✅" : "📤";
-            String line = String.format(java.util.Locale.getDefault(), "%-" + CHIP_COL_WIDTH + "s  %8s  %s", r.chipId, timeOnly, icon);
+            String line = String.format(java.util.Locale.getDefault(), "%-" + CHIP_COL_WIDTH + "s  %8s  ✅", r.chipId, timeOnly);
             sb.append(line).append('\n');
         }
         editTextRfid.setText(sb.toString());
@@ -238,8 +238,6 @@ public class MainActivity extends AppCompatActivity {
                     // Timestamp único para UI e sync
                     java.text.SimpleDateFormat dfDate = new java.text.SimpleDateFormat("ddMMyyyy", java.util.Locale.getDefault());
                     String ts = dfDate.format(new java.util.Date(now)) + "," + time;
-                    upsertRow(id, ts, false);
-                    renderRows();
                     if (syncManager != null) {
                         syncManager.addRFIDRead(id, ts);
                     }
