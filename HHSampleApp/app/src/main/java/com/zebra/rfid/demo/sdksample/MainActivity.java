@@ -201,11 +201,15 @@ public class MainActivity extends AppCompatActivity {
                         continue;
                     }
                     long now = System.currentTimeMillis();
-                    java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
-                    String time = df.format(new java.util.Date(now));
+                    java.text.SimpleDateFormat tf = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
+                    String time = tf.format(new java.util.Date(now));
                     if (tagIdLabel != null) tagIdLabel.setText("TAG ID: " + id);
                     if (readingTimeLabel != null) readingTimeLabel.setText("HORA: " + time);
-                    // A lista com status é atualizada via callbacks do SyncManager (renderRows)
+                    // Inserir imediatamente na lista como pendente
+                    java.text.SimpleDateFormat dfDate = new java.text.SimpleDateFormat("ddMMyyyy", java.util.Locale.getDefault());
+                    String ts = dfDate.format(new java.util.Date(now)) + "," + time;
+                    upsertRow(id, ts, false);
+                    renderRows();
                     if (toneGen != null) {
                         try { toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 150); } catch (Throwable ignore) {}
                     }
