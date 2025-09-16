@@ -19,6 +19,10 @@ public class ConfigurationActivity extends AppCompatActivity {
     private EditText editTextSftpUser;
     private EditText editTextSftpPassword;
     private EditText editTextSftpFileName;
+
+    private android.widget.Switch switchEnableCamera;
+    private EditText editTextPhotoFolder;
+
     private Button buttonSaveConfig;
     private Button buttonTestConnection;
     private Button buttonEditSftp;
