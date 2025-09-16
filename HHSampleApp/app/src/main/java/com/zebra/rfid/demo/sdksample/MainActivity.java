@@ -206,9 +206,12 @@ public class MainActivity extends AppCompatActivity {
                                 String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
                                 if (folder.startsWith("/")) folder = folder.substring(1);
                                 String remoteDir = baseDir + "/" + folder;
-                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, finalName, new OneDriveManager.OneDriveCallback() {
+                                final String folderFinal = folder;
+                                final String remoteDirFinal = remoteDir;
+                                final String finalNameFinal = finalName;
+                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal, finalNameFinal, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
-                                        final String folderAndName = folder + "/" + finalName;
+                                        final String folderAndName = folderFinal + "/" + finalNameFinal;
                                         runOnUiThread(new Runnable() {
                                             @Override public void run() {
                                                 markRowPhotoSent(chipId, timestamp);
@@ -239,9 +242,12 @@ public class MainActivity extends AppCompatActivity {
                                 String safeChip = chipId.replace("/", "_").replace(" ", "");
                                 String safeTs = timestamp.replace(",", "_");
                                 String fileName = safeTs + "_" + safeChip + ".jpg";
-                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, fileName, new OneDriveManager.OneDriveCallback() {
+                                final String folderFinal2 = folder;
+                                final String remoteDirFinal2 = remoteDir;
+                                final String fileNameFinal = fileName;
+                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal2, fileNameFinal, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
-                                        final String folderAndName = folder + "/" + fileName;
+                                        final String folderAndName = folderFinal2 + "/" + fileNameFinal;
                                         runOnUiThread(new Runnable() {
                                             @Override public void run() {
                                                 markRowPhotoSent(chipId, timestamp);
