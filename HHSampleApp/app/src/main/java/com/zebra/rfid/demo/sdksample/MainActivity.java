@@ -193,34 +193,29 @@ public class MainActivity extends AppCompatActivity {
                     @Override public void onCaptured(byte[] jpegBytes) {
                         OcrUtils.extractBibFromJpegBytes(MainActivity.this, jpegBytes, new OcrUtils.OcrCallback() {
                             @Override public void onResult(String bibNumber) {
-                                String finalName;
                                 String dtPrefix = timestamp.replace(",", "_");
+                                String safeChip = chipId.replace("/", "_").replace(" ", "");
+                                String baseName;
                                 if (bibNumber != null && !bibNumber.trim().isEmpty()) {
                                     String bib = bibNumber.trim();
-                                    finalName = dtPrefix + "_" + bib + ".jpg";
+                                    baseName = dtPrefix + "_" + bib;
                                 } else {
-                                    String safeChip = chipId.replace("/", "_").replace(" ", "");
-                                    finalName = dtPrefix + "_" + safeChip + ".jpg";
+                                    baseName = dtPrefix + "_" + safeChip;
                                 }
+                                String finalName = baseName + ".jpg";
                                 String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
                                 String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
                                 String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
                                 if (folder.startsWith("/")) folder = folder.substring(1);
                                 String remoteDir = baseDir + "/" + folder;
-                                final String folderFinal = folder;
                                 final String remoteDirFinal = remoteDir;
                                 final String finalNameFinal = finalName;
                                 OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal, finalNameFinal, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
-                                        final String folderAndName = folderFinal + "/" + finalNameFinal;
                                         runOnUiThread(new Runnable() {
                                             @Override public void run() {
                                                 markRowPhotoSent(chipId, timestamp);
                                                 renderRows();
-                                                if (oneDriveStatus != null) {
-                                                    oneDriveStatus.setText("FOTO enviada: " + folderAndName);
-                                                    oneDriveStatus.setTextColor(getResources().getColor(R.color.success_color));
-                                                }
                                             }
                                         });
                                     }
@@ -243,20 +238,14 @@ public class MainActivity extends AppCompatActivity {
                                 String safeChip = chipId.replace("/", "_").replace(" ", "");
                                 String dtPrefix = timestamp.replace(",", "_");
                                 String fileName = dtPrefix + "_" + safeChip + ".jpg";
-                                final String folderFinal2 = folder;
                                 final String remoteDirFinal2 = remoteDir;
                                 final String fileNameFinal = fileName;
                                 OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal2, fileNameFinal, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
-                                        final String folderAndName = folderFinal2 + "/" + fileNameFinal;
                                         runOnUiThread(new Runnable() {
                                             @Override public void run() {
                                                 markRowPhotoSent(chipId, timestamp);
                                                 renderRows();
-                                                if (oneDriveStatus != null) {
-                                                    oneDriveStatus.setText("FOTO enviada: " + folderAndName);
-                                                    oneDriveStatus.setTextColor(getResources().getColor(R.color.success_color));
-                                                }
                                             }
                                         });
                                     }
