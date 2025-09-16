@@ -63,7 +63,7 @@ public class CameraCaptureManager {
                         .build();
                 CameraSelector cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA;
                 cameraProvider.unbindAll();
-                cameraProvider.bindToLifecycle(owner, cameraSelector, imageCapture);
+                camera = cameraProvider.bindToLifecycle(owner, cameraSelector, imageCapture);
                 initialized = true;
                 onReady.run();
             } catch (ExecutionException | InterruptedException e) {
