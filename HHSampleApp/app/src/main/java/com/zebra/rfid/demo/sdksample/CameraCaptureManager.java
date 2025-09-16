@@ -44,7 +44,9 @@ public class CameraCaptureManager {
         return instance;
     }
 
-    public void init(@NonNull LifecycleOwner owner, @NonNull Runnable onReady, @NonNull java.util.function.Consumer<String> onError) {
+    public interface ErrorCallback { void onError(String message); }
+
+    public void init(@NonNull LifecycleOwner owner, @NonNull Runnable onReady, @NonNull ErrorCallback onError) {
         if (initialized) { onReady.run(); return; }
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(appContext);
         cameraProviderFuture.addListener(() -> {
@@ -59,9 +61,9 @@ public class CameraCaptureManager {
                 initialized = true;
                 onReady.run();
             } catch (ExecutionException | InterruptedException e) {
-                onError.accept("Erro init CameraX: " + e.getMessage());
+                onError.onError("Erro init CameraX: " + e.getMessage());
             } catch (Exception e) {
-                onError.accept("Falha CameraX: " + e.getMessage());
+                onError.onError("Falha CameraX: " + e.getMessage());
             }
         }, ContextCompat.getMainExecutor(appContext));
     }
