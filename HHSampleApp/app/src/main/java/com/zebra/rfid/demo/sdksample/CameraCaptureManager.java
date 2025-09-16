@@ -31,6 +31,7 @@ public class CameraCaptureManager {
 
     private final Context appContext;
     private ImageCapture imageCapture;
+    private Camera camera;
     private ExecutorService cameraExecutor;
     private boolean initialized = false;
 
