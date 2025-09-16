@@ -163,7 +163,73 @@ public class MainActivity extends AppCompatActivity {
             boolean granted = true;
             for (int r : grantResults) granted &= (r == PackageManager.PERMISSION_GRANTED);
             if (granted) initRfid(); else Toast.makeText(this, "Permissões Bluetooth negadas", Toast.LENGTH_LONG).show();
+        } else if (requestCode == REQ_CAMERA) {
+            boolean granted = true;
+            for (int r : grantResults) granted &= (r == PackageManager.PERMISSION_GRANTED);
+            if (!granted) {
+                Toast.makeText(this, "Permissão de câmera negada", Toast.LENGTH_SHORT).show();
+            }
         }
+    }
+
+    private boolean hasCameraPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestCameraPermission() {
+        ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+    }
+
+    private void maybeCaptureAndUpload(String chipId, String timestamp) {
+        if (!hasCameraPermission()) {
+            requestCameraPermission();
+            return;
+        }
+        CameraCaptureManager mgr = CameraCaptureManager.getInstance(getApplicationContext());
+        mgr.init(this, new Runnable() {
+            @Override public void run() {
+                mgr.captureJpeg(new CameraCaptureManager.CaptureCallback() {
+                    @Override public void onCaptured(byte[] jpegBytes) {
+                        OcrUtils.extractBibFromJpegBytes(MainActivity.this, jpegBytes, new OcrUtils.OcrCallback() {
+                            @Override public void onResult(String bibNumber) {
+                                String finalName;
+                                if (bibNumber != null && !bibNumber.trim().isEmpty()) {
+                                    finalName = bibNumber.trim() + ".jpg";
+                                } else {
+                                    String safeChip = chipId.replace("/", "_").replace(" ", "");
+                                    String safeTs = timestamp.replace(",", "_");
+                                    finalName = safeTs + "_" + safeChip + ".jpg";
+                                }
+                                String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
+                                String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
+                                String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
+                                if (folder.startsWith("/")) folder = folder.substring(1);
+                                String remoteDir = baseDir + "/" + folder;
+                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, finalName, new OneDriveManager.OneDriveCallback() {
+                                    @Override public void onSuccess(String message) { }
+                                    @Override public void onError(String error) { }
+                                });
+                            }
+                            @Override public void onError(String error) {
+                                String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
+                                String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
+                                String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
+                                if (folder.startsWith("/")) folder = folder.substring(1);
+                                String remoteDir = baseDir + "/" + folder;
+                                String safeChip = chipId.replace("/", "_").replace(" ", "");
+                                String safeTs = timestamp.replace(",", "_");
+                                String fileName = safeTs + "_" + safeChip + ".jpg";
+                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, fileName, new OneDriveManager.OneDriveCallback() {
+                                    @Override public void onSuccess(String message) { }
+                                    @Override public void onError(String error) { }
+                                });
+                            }
+                        });
+                    }
+                    @Override public void onError(String error) { }
+                });
+            }
+        }, err -> { });
     }
 
     private void updateConfigStatus() {
