@@ -51,6 +51,10 @@ public class ConfigurationActivity extends AppCompatActivity {
         editTextSftpUser = findViewById(R.id.editTextSftpUser);
         editTextSftpPassword = findViewById(R.id.editTextSftpPassword);
         editTextSftpFileName = findViewById(R.id.editTextSftpFileName);
+
+        switchEnableCamera = findViewById(R.id.switchEnableCamera);
+        editTextPhotoFolder = findViewById(R.id.editTextPhotoFolder);
+
         buttonSaveConfig = findViewById(R.id.buttonSaveConfig);
         buttonTestConnection = findViewById(R.id.buttonTestConnection);
         buttonEditSftp = findViewById(R.id.buttonEditSftp);
@@ -61,6 +65,11 @@ public class ConfigurationActivity extends AppCompatActivity {
         prefillDefaults();
         loadSavedConfig();
         setSftpFieldsEnabled(false);
+
+        // Inicializa seção de fotos
+        boolean camEnabled = isCameraEnabled(this);
+        switchEnableCamera.setChecked(camEnabled);
+        editTextPhotoFolder.setText(getPhotoFolder(this));
 
         // Configurar listeners
         buttonSaveConfig.setOnClickListener(new View.OnClickListener() {
