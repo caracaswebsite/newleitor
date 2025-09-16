@@ -33,6 +33,8 @@ public class ConfigurationActivity extends AppCompatActivity {
     private static final String KEY_SFTP_USER = "sftp_user";
     private static final String KEY_SFTP_PASSWORD = "sftp_password";
     private static final String KEY_SFTP_REMOTE_PATH = "sftp_remote_path";
+    private static final String KEY_ENABLE_CAMERA = "enable_camera";
+    private static final String KEY_PHOTO_FOLDER = "photo_folder";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
