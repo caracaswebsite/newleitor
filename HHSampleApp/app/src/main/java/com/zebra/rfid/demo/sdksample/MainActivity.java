@@ -241,8 +241,8 @@ public class MainActivity extends AppCompatActivity {
                                 if (folder.startsWith("/")) folder = folder.substring(1);
                                 String remoteDir = baseDir + "/" + folder;
                                 String safeChip = chipId.replace("/", "_").replace(" ", "");
-                                String safeTs = timestamp.replace(",", "_");
-                                String fileName = safeTs + "_" + safeChip + ".jpg";
+                                String dtPrefix = timestamp.replace(",", "_");
+                                String fileName = dtPrefix + "_" + safeChip + ".jpg";
                                 final String folderFinal2 = folder;
                                 final String remoteDirFinal2 = remoteDir;
                                 final String fileNameFinal = fileName;
