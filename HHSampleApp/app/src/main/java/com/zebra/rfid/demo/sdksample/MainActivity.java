@@ -40,8 +40,9 @@ public class MainActivity extends AppCompatActivity {
     private RFIDSyncManager syncManager;
 
     private static class ChipRow {
-        String chipId; String timestamp; boolean sent;
-        ChipRow(String c, String t, boolean s){chipId=c;timestamp=t;sent=s;}
+        String chipId; String timestamp; boolean sent; boolean photo;
+        ChipRow(String c, String t, boolean s){chipId=c;timestamp=t;sent=s;photo=false;}
+        ChipRow(String c, String t, boolean s, boolean p){chipId=c;timestamp=t;sent=s;photo=p;}
     }
     private java.util.ArrayList<ChipRow> chipRows = new java.util.ArrayList<>();
     private static final int MAX_ROWS = 200;
@@ -208,6 +209,8 @@ public class MainActivity extends AppCompatActivity {
                                 OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, finalName, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
                                         runOnUiThread(() -> {
+                                            markRowPhotoSent(chipId, timestamp);
+                                            renderRows();
                                             if (oneDriveStatus != null) {
                                                 String folderAndName = folder + "/" + finalName;
                                                 oneDriveStatus.setText("FOTO enviada: " + folderAndName);
@@ -237,6 +240,8 @@ public class MainActivity extends AppCompatActivity {
                                 OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, fileName, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
                                         runOnUiThread(() -> {
+                                            markRowPhotoSent(chipId, timestamp);
+                                            renderRows();
                                             if (oneDriveStatus != null) {
                                                 String folderAndName = folder + "/" + fileName;
                                                 oneDriveStatus.setText("FOTO enviada: " + folderAndName);
@@ -296,8 +301,20 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
         }
-        // Fallback: se não encontrou correspondente, adiciona como enviado
         upsertRow(chipId, timestamp, true);
+    }
+
+    private void markRowPhotoSent(String chipId, String timestamp) {
+        for (ChipRow r : chipRows) {
+            if (r.chipId.equals(chipId) && r.timestamp.equals(timestamp)) {
+                r.photo = true;
+                return;
+            }
+        }
+        // se não existir linha ainda, cria marcada como enviada e com foto
+        ChipRow nr = new ChipRow(chipId, timestamp, true, true);
+        chipRows.add(0, nr);
+        while (chipRows.size() > MAX_ROWS) chipRows.remove(chipRows.size() - 1);
     }
     private void renderRows() {
         if (editTextRfid == null) return;
@@ -309,7 +326,8 @@ public class MainActivity extends AppCompatActivity {
             if (idx >= 0 && idx + 1 < timeOnly.length()) {
                 timeOnly = timeOnly.substring(idx + 1);
             }
-            String line = String.format(java.util.Locale.getDefault(), "%-" + CHIP_COL_WIDTH + "s  %8s  ✅", r.chipId, timeOnly);
+            String ok = "✅" + (r.photo ? "📷" : "");
+            String line = String.format(java.util.Locale.getDefault(), "%-" + CHIP_COL_WIDTH + "s  %8s  %s", r.chipId, timeOnly, ok);
             sb.append(line).append('\n');
         }
         editTextRfid.setText(sb.toString());
@@ -423,6 +441,7 @@ public class MainActivity extends AppCompatActivity {
                 o.put("c", r.chipId);
                 o.put("t", r.timestamp);
                 o.put("s", r.sent);
+                o.put("p", r.photo);
                 arr.put(o);
             }
             SharedPreferences prefs = getSharedPreferences(PREFS_ROWS, MODE_PRIVATE);
@@ -450,7 +469,8 @@ public class MainActivity extends AppCompatActivity {
                 String c = o.optString("c", "");
                 String t = o.optString("t", "");
                 boolean s = o.optBoolean("s", false);
-                chipRows.add(new ChipRow(c, t, s));
+                boolean p = o.optBoolean("p", false);
+                chipRows.add(new ChipRow(c, t, s, p));
             }
         } catch (Exception ignore) { }
     }
