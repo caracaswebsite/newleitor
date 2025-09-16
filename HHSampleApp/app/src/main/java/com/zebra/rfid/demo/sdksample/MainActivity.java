@@ -23,6 +23,7 @@ import org.json.JSONObject;
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQ_BT = 1001;
+    private static final int REQ_CAMERA = 1002;
 
     // UI
     TextView statusTextViewRFID; // usado por RFIDHandler
