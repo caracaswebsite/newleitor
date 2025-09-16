@@ -208,13 +208,15 @@ public class MainActivity extends AppCompatActivity {
                                 String remoteDir = baseDir + "/" + folder;
                                 OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDir, finalName, new OneDriveManager.OneDriveCallback() {
                                     @Override public void onSuccess(String message) {
-                                        runOnUiThread(() -> {
-                                            markRowPhotoSent(chipId, timestamp);
-                                            renderRows();
-                                            if (oneDriveStatus != null) {
-                                                String folderAndName = folder + "/" + finalName;
-                                                oneDriveStatus.setText("FOTO enviada: " + folderAndName);
-                                                oneDriveStatus.setTextColor(getResources().getColor(R.color.success_color));
+                                        final String folderAndName = folder + "/" + finalName;
+                                        runOnUiThread(new Runnable() {
+                                            @Override public void run() {
+                                                markRowPhotoSent(chipId, timestamp);
+                                                renderRows();
+                                                if (oneDriveStatus != null) {
+                                                    oneDriveStatus.setText("FOTO enviada: " + folderAndName);
+                                                    oneDriveStatus.setTextColor(getResources().getColor(R.color.success_color));
+                                                }
                                             }
                                         });
                                     }
