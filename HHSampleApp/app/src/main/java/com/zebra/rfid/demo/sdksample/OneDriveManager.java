@@ -741,6 +741,61 @@ public class OneDriveManager {
         }
     }
 
+    public static void uploadPhotoBytes(Context context, byte[] jpeg, String remoteDir, String fileName, OneDriveCallback cb) {
+        String host = ConfigurationActivity.getSftpHost(context);
+        int port = ConfigurationActivity.getSftpPort(context);
+        String user = ConfigurationActivity.getSftpUser(context);
+        String pass = ConfigurationActivity.getSftpPassword(context);
+        if (host == null || host.isEmpty() || remoteDir == null || remoteDir.isEmpty() || fileName == null || fileName.isEmpty()) {
+            cb.onError("SFTP não configurado para fotos");
+            return;
+        }
+        new AsyncTask<Void, Void, String>() {
+            boolean ok = false;
+            @Override
+            protected String doInBackground(Void... voids) {
+                Session session = null; ChannelSftp sftp = null;
+                try {
+                    JSch jsch = new JSch();
+                    session = jsch.getSession(user, host, port);
+                    session.setPassword(pass);
+                    java.util.Properties config = new java.util.Properties();
+                    config.put("StrictHostKeyChecking", "no");
+                    session.setConfig(config);
+                    session.connect(10000);
+                    sftp = (ChannelSftp) session.openChannel("sftp");
+                    sftp.connect(10000);
+
+                    ensureDirRecursive(sftp, remoteDir);
+                    String remotePath = (remoteDir.endsWith("/") ? remoteDir : remoteDir + "/") + fileName;
+                    java.io.ByteArrayInputStream bais = new java.io.ByteArrayInputStream(jpeg);
+                    sftp.put(bais, remotePath, ChannelSftp.OVERWRITE);
+                    ok = true;
+                    return "Foto enviada: " + fileName;
+                } catch (Exception e) {
+                    return "Erro upload foto: " + e.getMessage();
+                } finally {
+                    try { if (sftp != null) sftp.disconnect(); } catch (Exception ignore) {}
+                    try { if (session != null) session.disconnect(); } catch (Exception ignore) {}
+                }
+            }
+            @Override
+            protected void onPostExecute(String r) { if (ok) cb.onSuccess(r); else cb.onError(r); }
+        }.execute();
+    }
+
+    private static void ensureDirRecursive(ChannelSftp sftp, String dir) throws Exception {
+        if (dir == null || dir.isEmpty()) return;
+        String[] parts = dir.split("/");
+        String path = "";
+        for (String p : parts) {
+            if (p == null || p.isEmpty()) continue;
+            path += "/" + p;
+            try { sftp.cd(path); }
+            catch (Exception e) { try { sftp.mkdir(path); } catch (Exception ex) { throw ex; } }
+        }
+    }
+
     private static String formatOneDrivePath(String userPath) {
         if (userPath == null || userPath.trim().isEmpty()) {
             return "/me/drive/root:/dados_rfid.txt";
