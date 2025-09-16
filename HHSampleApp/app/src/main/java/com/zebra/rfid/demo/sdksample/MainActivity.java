@@ -194,12 +194,13 @@ public class MainActivity extends AppCompatActivity {
                         OcrUtils.extractBibFromJpegBytes(MainActivity.this, jpegBytes, new OcrUtils.OcrCallback() {
                             @Override public void onResult(String bibNumber) {
                                 String finalName;
+                                String dtPrefix = timestamp.replace(",", "_");
                                 if (bibNumber != null && !bibNumber.trim().isEmpty()) {
-                                    finalName = bibNumber.trim() + ".jpg";
+                                    String bib = bibNumber.trim();
+                                    finalName = dtPrefix + "_" + bib + ".jpg";
                                 } else {
                                     String safeChip = chipId.replace("/", "_").replace(" ", "");
-                                    String safeTs = timestamp.replace(",", "_");
-                                    finalName = safeTs + "_" + safeChip + ".jpg";
+                                    finalName = dtPrefix + "_" + safeChip + ".jpg";
                                 }
                                 String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
                                 String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
