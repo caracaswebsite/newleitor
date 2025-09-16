@@ -75,32 +75,41 @@ public class CameraCaptureManager {
     }
 
     public void captureJpeg(CaptureCallback cb) {
-        if (!initialized || imageCapture == null) {
+        if (!initialized || imageCapture == null || camera == null) {
             cb.onError("Camera não inicializada");
             return;
         }
         try {
             File out = File.createTempFile("rfid_photo_", ".jpg", appContext.getCacheDir());
             ImageCapture.OutputFileOptions options = new ImageCapture.OutputFileOptions.Builder(out).build();
-            imageCapture.takePicture(options, cameraExecutor, new ImageCapture.OnImageSavedCallback() {
-                @Override
-                public void onImageSaved(@NonNull ImageCapture.OutputFileResults outputFileResults) {
-                    try {
-                        byte[] data = readAll(out);
-                        // cleanup temp file
-                        // noinspection ResultOfMethodCallIgnored
-                        out.delete();
-                        cb.onCaptured(data);
-                    } catch (IOException e) {
-                        cb.onError("Erro lendo arquivo: " + e.getMessage());
-                    }
-                }
 
-                @Override
-                public void onError(@NonNull ImageCaptureException exception) {
-                    cb.onError("Erro capture: " + exception.getMessage());
-                }
-            });
+            MeteringPointFactory factory = new SurfaceOrientedMeteringPointFactory(1f, 1f);
+            MeteringPoint point = factory.createPoint(0.5f, 0.5f);
+            FocusMeteringAction action = new FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF)
+                    .setAutoCancelDuration(2, java.util.concurrent.TimeUnit.SECONDS)
+                    .build();
+            com.google.common.util.concurrent.ListenableFuture<androidx.camera.core.FocusMeteringResult> fut = camera.getCameraControl().startFocusAndMetering(action);
+            fut.addListener(() -> {
+                imageCapture.takePicture(options, cameraExecutor, new ImageCapture.OnImageSavedCallback() {
+                    @Override
+                    public void onImageSaved(@NonNull ImageCapture.OutputFileResults outputFileResults) {
+                        try {
+                            byte[] data = readAll(out);
+                            // cleanup temp file
+                            // noinspection ResultOfMethodCallIgnored
+                            out.delete();
+                            cb.onCaptured(data);
+                        } catch (IOException e) {
+                            cb.onError("Erro lendo arquivo: " + e.getMessage());
+                        }
+                    }
+
+                    @Override
+                    public void onError(@NonNull ImageCaptureException exception) {
+                        cb.onError("Erro capture: " + exception.getMessage());
+                    }
+                });
+            }, ContextCompat.getMainExecutor(appContext));
         } catch (IOException e) {
             cb.onError("Erro criar arquivo temp: " + e.getMessage());
         }
