@@ -60,6 +60,7 @@ public class CameraCaptureManager {
                 ProcessCameraProvider cameraProvider = cameraProviderFuture.get();
                 imageCapture = new ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        .setFlashMode(ImageCapture.FLASH_MODE_AUTO)
                         .build();
                 CameraSelector cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA;
                 cameraProvider.unbindAll();
