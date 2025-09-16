@@ -231,6 +231,29 @@ public class ConfigurationActivity extends AppCompatActivity {
         return prefs.getString(KEY_SFTP_REMOTE_PATH, "");
     }
 
+    public static boolean isCameraEnabled(android.content.Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        return prefs.getBoolean(KEY_ENABLE_CAMERA, false);
+    }
+
+    public static void setCameraEnabled(android.content.Context context, boolean enabled) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs.edit().putBoolean(KEY_ENABLE_CAMERA, enabled).apply();
+    }
+
+    public static String getPhotoFolder(android.content.Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        return prefs.getString(KEY_PHOTO_FOLDER, "fotos");
+    }
+
+    public static void setPhotoFolder(android.content.Context context, String folder) {
+        if (folder == null) folder = "fotos";
+        folder = folder.trim();
+        if (folder.startsWith("/")) folder = folder.substring(1);
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs.edit().putString(KEY_PHOTO_FOLDER, folder).apply();
+    }
+
     private void prefillDefaults() {
         if (editTextSftpHost != null) editTextSftpHost.setText("82.25.72.23");
         if (editTextSftpPort != null) editTextSftpPort.setText("65002");
