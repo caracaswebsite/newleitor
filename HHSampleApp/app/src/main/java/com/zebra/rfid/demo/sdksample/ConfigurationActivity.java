@@ -163,6 +163,14 @@ public class ConfigurationActivity extends AppCompatActivity {
         editor.putString(KEY_SFTP_USER, sftpUser);
         editor.putString(KEY_SFTP_PASSWORD, sftpPass);
         editor.putString(KEY_SFTP_REMOTE_PATH, sftpRemote);
+
+        boolean enabledCam = switchEnableCamera != null && switchEnableCamera.isChecked();
+        String photoFolder = editTextPhotoFolder != null ? editTextPhotoFolder.getText().toString().trim() : "fotos";
+        if (photoFolder.startsWith("/")) photoFolder = photoFolder.substring(1);
+        if (photoFolder.isEmpty()) photoFolder = "fotos";
+        editor.putBoolean(KEY_ENABLE_CAMERA, enabledCam);
+        editor.putString(KEY_PHOTO_FOLDER, photoFolder);
+
         editor.apply();
 
         Toast.makeText(this, "Configurações salvas com sucesso!", Toast.LENGTH_SHORT).show();
