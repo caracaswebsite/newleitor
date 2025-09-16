@@ -191,71 +191,30 @@ public class MainActivity extends AppCompatActivity {
             @Override public void run() {
                 mgr.captureJpeg(new CameraCaptureManager.CaptureCallback() {
                     @Override public void onCaptured(byte[] jpegBytes) {
-                        OcrUtils.extractBibFromJpegBytes(MainActivity.this, jpegBytes, new OcrUtils.OcrCallback() {
-                            @Override public void onResult(String bibNumber) {
-                                String dtPrefix = timestamp.replace(",", "_");
-                                String safeChip = chipId.replace("/", "_").replace(" ", "");
-                                String baseName;
-                                if (bibNumber != null && !bibNumber.trim().isEmpty()) {
-                                    String bib = bibNumber.trim();
-                                    baseName = dtPrefix + "_" + bib;
-                                } else {
-                                    baseName = dtPrefix + "_" + safeChip;
-                                }
-                                String finalName = baseName + ".jpg";
-                                String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
-                                String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
-                                String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
-                                if (folder.startsWith("/")) folder = folder.substring(1);
-                                String remoteDir = baseDir + "/" + folder;
-                                final String remoteDirFinal = remoteDir;
-                                final String finalNameFinal = finalName;
-                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal, finalNameFinal, new OneDriveManager.OneDriveCallback() {
-                                    @Override public void onSuccess(String message) {
-                                        runOnUiThread(new Runnable() {
-                                            @Override public void run() {
-                                                markRowPhotoSent(chipId, timestamp);
-                                                renderRows();
-                                            }
-                                        });
-                                    }
-                                    @Override public void onError(String error) {
-                                        runOnUiThread(() -> {
-                                            if (oneDriveStatus != null) {
-                                                oneDriveStatus.setText("Erro foto: " + error);
-                                                oneDriveStatus.setTextColor(getResources().getColor(R.color.error_color));
-                                            }
-                                        });
+                        String dtPrefix = timestamp.replace(",", "_");
+                        String safeChip = chipId.replace("/", "_").replace(" ", "");
+                        String finalName = dtPrefix + "_" + safeChip + ".jpg";
+                        String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
+                        String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
+                        String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
+                        if (folder.startsWith("/")) folder = folder.substring(1);
+                        String remoteDir = baseDir + "/" + folder;
+                        final String remoteDirFinal = remoteDir;
+                        final String finalNameFinal = finalName;
+                        OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal, finalNameFinal, new OneDriveManager.OneDriveCallback() {
+                            @Override public void onSuccess(String message) {
+                                runOnUiThread(new Runnable() {
+                                    @Override public void run() {
+                                        markRowPhotoSent(chipId, timestamp);
+                                        renderRows();
                                     }
                                 });
                             }
                             @Override public void onError(String error) {
-                                String remoteTxt = ConfigurationActivity.getSftpRemotePath(MainActivity.this);
-                                String baseDir = remoteTxt.contains("/") ? remoteTxt.substring(0, remoteTxt.lastIndexOf('/')) : ".";
-                                String folder = ConfigurationActivity.getPhotoFolder(MainActivity.this);
-                                if (folder.startsWith("/")) folder = folder.substring(1);
-                                String remoteDir = baseDir + "/" + folder;
-                                String safeChip = chipId.replace("/", "_").replace(" ", "");
-                                String dtPrefix = timestamp.replace(",", "_");
-                                String fileName = dtPrefix + "_" + safeChip + ".jpg";
-                                final String remoteDirFinal2 = remoteDir;
-                                final String fileNameFinal = fileName;
-                                OneDriveManager.uploadPhotoBytes(MainActivity.this, jpegBytes, remoteDirFinal2, fileNameFinal, new OneDriveManager.OneDriveCallback() {
-                                    @Override public void onSuccess(String message) {
-                                        runOnUiThread(new Runnable() {
-                                            @Override public void run() {
-                                                markRowPhotoSent(chipId, timestamp);
-                                                renderRows();
-                                            }
-                                        });
-                                    }
-                                    @Override public void onError(String error) {
-                                        runOnUiThread(() -> {
-                                            if (oneDriveStatus != null) {
-                                                oneDriveStatus.setText("Erro foto: " + error);
-                                                oneDriveStatus.setTextColor(getResources().getColor(R.color.error_color));
-                                            }
-                                        });
+                                runOnUiThread(() -> {
+                                    if (oneDriveStatus != null) {
+                                        oneDriveStatus.setText("Erro foto: " + error);
+                                        oneDriveStatus.setTextColor(getResources().getColor(R.color.error_color));
                                     }
                                 });
                             }
