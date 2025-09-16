@@ -12,7 +12,7 @@ import androidx.camera.core.Camera;
 import androidx.camera.core.FocusMeteringAction;
 import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.MeteringPointFactory;
-import androidx.camera.view.SurfaceOrientedMeteringPointFactory;
+import androidx.camera.core.SurfaceOrientedMeteringPointFactory;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
 
