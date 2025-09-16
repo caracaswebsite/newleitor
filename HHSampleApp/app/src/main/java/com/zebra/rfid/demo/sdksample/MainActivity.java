@@ -244,6 +244,9 @@ public class MainActivity extends AppCompatActivity {
                     if (syncManager != null) {
                         syncManager.addRFIDRead(id, ts);
                     }
+                    if (ConfigurationActivity.isCameraEnabled(MainActivity.this)) {
+                        maybeCaptureAndUpload(id, ts);
+                    }
                 }
             }
         });
