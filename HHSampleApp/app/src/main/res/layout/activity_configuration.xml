@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_light"
+    tools:context=".ConfigurationActivity">
+
+    <!-- Header Bar (Purple like main activity) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/app_purple"
+        android:padding="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:elevation="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Configurações"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Main Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="24dp">
+
+        <!-- Configuration Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_background"
+            android:padding="24dp"
+            android:elevation="4dp">
+
+            <!-- Instructions -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Configure o SFTP para sincronização automática dos dados RFID"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:layout_marginBottom="24dp"
+                android:gravity="center" />
+
+            <!-- Removed OneDrive fields -->
+
+            <!-- SFTP Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="SFTP"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+                <Button
+                    android:id="@+id/buttonEditSftp"
+                    style="@style/SmallPurpleButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="EDITAR"
+                    android:textSize="10sp"/>
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/editTextSftpHost"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:hint="Host SFTP (ex.: 82.25.72.23)"
+                android:inputType="text"
+                android:layout_marginBottom="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/editTextSftpPort"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@color/background_input"
+                    android:padding="12dp"
+                    android:hint="Porta (ex.: 65002)"
+                    android:inputType="number"
+                    android:layout_marginEnd="8dp" />
+
+                <EditText
+                    android:id="@+id/editTextSftpUser"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@color/background_input"
+                    android:padding="12dp"
+                    android:hint="Usuário"
+                    android:inputType="text" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/editTextSftpPassword"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:hint="Senha"
+                android:inputType="textPassword"
+                android:layout_marginVertical="8dp" />
+
+            <TextView
+                android:id="@+id/textBasePath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:text="Caminho base: /home/u219379728/domains/flowlive.com.br/public_html/Repositorio_RFID"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/editTextSftpFileName"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/background_input"
+                android:padding="12dp"
+                android:hint="Nome do arquivo (ex.: indomit_bombinhas.txt)"
+                android:inputType="text"
+                android:layout_marginBottom="16dp" />
+
+            <!-- File Format Info -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Formato do arquivo: data,hora,chip_rfid\nExemplo: 21082025,21:23:00,12221"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:background="@color/tag_background"
+                android:padding="12dp"
+                android:fontFamily="monospace"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Fotos Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="FOTO POR REGISTRO"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <Switch
+                        android:id="@+id/switchEnableCamera"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Pasta das fotos (dentro de Repositorio_RFID)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/editTextPhotoFolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@color/background_input"
+                    android:padding="12dp"
+                    android:hint="Ex.: fotos_evento"
+                    android:inputType="text"
+                    android:layout_marginBottom="8dp" />
+            </LinearLayout>
+
+            <!-- Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center">
+
+                    <Button
+                        android:id="@+id/buttonTestConnection"
+                        style="@style/SmallPurpleButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:text="TESTAR CONEXÃO"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/buttonSaveConfig"
+                        style="@style/PurpleButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:text="SALVAR CONFIG"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center">
+
+                    <Button
+                        android:id="@+id/buttonClearRows"
+                        style="@style/SmallPurpleButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:text="LIMPAR REGISTROS"
+                        android:textSize="11sp" />
+
+                    <Button
+                        android:id="@+id/buttonDownloadFile"
+                        style="@style/SmallPurpleButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_margin="4dp"
+                        android:text="BAIXAR ARQUIVO"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

@@ -49,6 +49,7 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
     private Readers readers;
     private ArrayList<ReaderDevice> availableRFIDReaderList;
     private ReaderDevice readerDevice;
+    private MainActivity mainActivity; // Referência para callbacks
     private RFIDReader reader;
     TextView textView;
     private EventHandler eventHandler;
@@ -72,6 +73,13 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
         textView = activity.statusTextViewRFID;
         scannerList = new ArrayList<>();
         InitSDK();
+    }
+
+    /**
+     * Define a referência da MainActivity para callbacks
+     */
+    public void setMainActivity(MainActivity activity) {
+        this.mainActivity = activity;
     }
 
     @Override
@@ -869,6 +877,7 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
                 reader.Events.setHandheldEvent(true);
                 // tag event with tag data
                 reader.Events.setTagReadEvent(true);
+                reader.Events.setBatteryEvent(true);
                 reader.Events.setAttachTagDataWithReadEvent(false);
                 // set trigger mode as rfid so scanner beam will not come
                 //reader.Config.setTriggerMode(ENUM_TRIGGER_MODE.RFID_MODE, true);
@@ -952,6 +961,7 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
                 reader.Events.setHandheldEvent(true);
                 // tag event with tag data
                 reader.Events.setTagReadEvent(true);
+                reader.Events.setBatteryEvent(true);
                 reader.Events.setAttachTagDataWithReadEvent(false);
                 reader.Events.setReaderDisconnectEvent(true);
 
@@ -1179,6 +1189,17 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
                     }.execute();
                 }
             }
+            if (rfidStatusEvents.StatusEventData.getStatusEventType() == STATUS_EVENT_TYPE.BATTERY_EVENT) {
+                final int level = rfidStatusEvents.StatusEventData.BatteryData.getLevel();
+                new AsyncTask<Void, Void, Void>() {
+                    @Override
+                    protected Void doInBackground(Void... voids) {
+                        context.updateBatteryLevel(level);
+                        Log.d(TAG, "Battery level : " + level);
+                        return null;
+                    }
+                }.execute();
+            }
             if (rfidStatusEvents.StatusEventData.getStatusEventType() == STATUS_EVENT_TYPE.DISCONNECTION_EVENT) {
                 new AsyncTask<Void, Void, Void>() {
                     @Override
@@ -1209,6 +1230,7 @@ class RFIDHandler implements IDcsSdkApiDelegate, Readers.RFIDReaderEventHandler 
 
         void barcodeData(String val);
         void sendToast(String val);
+        void updateBatteryLevel(int level);
         //void handleStatusEvents(Events.StatusEventData eventData);
     }
 
